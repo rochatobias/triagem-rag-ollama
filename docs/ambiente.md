@@ -59,8 +59,30 @@ Fonte: `eval/resultados/ambiente_latencia.json`, gerado por `scripts/medir_ollam
 
 ### Leitura
 
-- **A geração em CPU fica em ~6.5 tokens/s.** Logo, o tempo de resposta é dominado pelo **número de tokens gerados**. Uma resposta de 150 tokens custaria ~23 s só de geração. Esse número é extrapolado e ainda **não foi medido**; o valor real virá do pipeline na Fase 2.
+- **A geração em CPU fica em ~6.5 tokens/s** (com as 2 threads escolhidas automaticamente pelo Ollama; com 6 threads, 12.0 tokens/s; ver a correção abaixo). Logo, o tempo de resposta é dominado pelo **número de tokens gerados**. Uma resposta de 150 tokens custaria ~23 s só de geração. Esse número é extrapolado e ainda **não foi medido**; o valor real virá do pipeline na Fase 2.
 - A partida fria soma ~6.3 s de carga. Daí o `keep_alive` e o aquecimento ao subir o app.
 - O embedding é desprezível frente à geração.
-- **Ressalva:** nas chamadas quentes, o prompt foi idêntico e a taxa de avaliação do prompt subiu para ~228 tokens/s, contra 17 tokens/s na fria. Isso provavelmente reflete reaproveitamento de cache de prompt, então **não serve** como medida de prompt novo. A taxa de avaliação de prompts reais (FAQ + mensagem, sem cache) será medida na Fase 2 com o cliente do projeto.
+- **Correção (Checkpoint 2):** os ~228 tokens/s de leitura de prompt nas chamadas quentes desta tabela **não são a velocidade real**. Vêm de um prompt curto (34 tokens) repetido idêntico 5 vezes, que o Ollama reaproveita do cache.
+  - Este script ainda não gravava `prompt_eval_cached_count`. A conclusão vem da taxa ~12× maior com prompt idêntico.
+  - A **velocidade real de leitura para prompt novo** foi medida depois, em `eval/resultados/threads.json`, com prompts únicos (só 5–7 tokens em cache por chamada): **18.5 tokens/s com 2 threads, 32.2 com 6 e 36.3 com 8**.
+  - A geração foi medida no mesmo arquivo: 6.2, 12.0 e 12.4 tokens/s, respectivamente. As medidas com 4 threads também estão lá.
+  - O projeto usa **6 threads** (`NUM_THREAD`, decisão do Checkpoint 2).
+
+## Ordem do prompt e cache entre mensagens diferentes
+
+Os dois prompts do pipeline já seguem a ordem **parte estática primeiro, mensagem do cliente no fim**:
+
+- **Intenção:** instruções e rótulos no `system`; a mensagem vem no fim.
+- **Geração:** instruções no `system`; depois os trechos recuperados; a mensagem por último.
+
+Efeito medido com 15 mensagens **distintas** a quente (`eval/resultados/latencia_pipeline.json`, campo `prompt_eval_cached_count`):
+
+| Prompt | Tokens totais | Não cacheados (p50 / p95) | Leitura (p50 / p95) |
+|---|---|---|---|
+| Intenção | ~440–460 | 20 / 28 | 0.73 s / 1.03 s |
+| Geração (k=3) | ~580–630 | 281 / 330 | 7.9 s / 9.4 s |
+
+- Na **intenção**, ~94% do prompt já vem do cache entre mensagens diferentes, porque só a mensagem muda.
+- Na **geração**, o que não fica em cache são os **trechos recuperados**, que mudam com a pergunta, e a mensagem. Não há parte estática a antecipar além das instruções, que já estão em cache.
+- Conclusão: **deixei como está**. Esta medição usou 8 threads e `num_ctx` 4096; o eval da Fase 4 remede com a configuração final (6 threads, `num_ctx` 2048).
 - **RAM:** o 8B carregado ocupa ~5.6 GB. Cabe, mas com ~4 GiB de folga com o ambiente de desenvolvimento aberto.

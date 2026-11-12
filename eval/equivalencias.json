@@ -21,6 +21,14 @@
       }
     }
   ],
+  "por_caso": [
+    {
+      "caso": "fron-03",
+      "faq_ids": ["faq-01", "faq-03"],
+      "justificativa": "A mensagem 'não consigo entrar' não distingue senha esquecida (faq-01) de senha correta recusada (faq-03); as duas entradas são respostas corretas. Decidido no Checkpoint 2, antes dos experimentos.",
+      "definido_em": "2026-11-12"
+    }
+  ],
   "_rejeitados": [
     {
       "faq_ids": ["faq-01", "faq-02"],

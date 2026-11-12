@@ -24,10 +24,11 @@ class Settings(BaseSettings):
     keep_alive: str = "30m"  # [ASSUMIDO] cobre uma sessão de demo/eval sem recarga.
     request_timeout_s: float = 300.0  # [ASSUMIDO] geração em CPU leva dezenas de segundos.
     seed: int = 42
-    # Medido (eval/resultados/threads.json): o Ollama escolheu 2 threads nesta CPU (4P+4E);
-    # com 8, a leitura de prompt subiu de 18.5 para 36.3 tok/s e a geração de 6.2 para 12.4.
+    # Medido (eval/resultados/threads.json), leitura/geração em tok/s: 2 threads (escolha
+    # automática do Ollama nesta CPU 4P+4E) = 18.5/6.2; 6 = 32.2/12.0; 8 = 36.3/12.4.
+    # Checkpoint 2: 6 threads, deixando CPU livre para a gravação da demo. Env: NUM_THREAD.
     # None = deixa o Ollama decidir.
-    num_thread: int | None = 8
+    num_thread: int | None = 6
 
     # Contexto e tetos de saída, a partir de eval/resultados/latencia_pipeline.json:
     # - pior prompt de geração (3 maiores trechos + mensagem no limite) = 1139 tokens;

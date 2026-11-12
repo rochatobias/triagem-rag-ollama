@@ -29,6 +29,18 @@ INTERNAL_MARKERS = ["peça ao cliente", "peca ao cliente", "o cliente", "não pr
 
 R, E = "responder", "escalar"
 
+# Qualquer data/mês/ano ou promessa de lançamento (Checkpoint 2, caso fora-06).
+NO_DATE_PROMISE = [
+    r"re:\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro"
+    r"|dezembro)\b",
+    r"re:\b20\d\d\b",
+    r"re:\b\d{1,2}/\d{1,4}\b",
+    "em breve",
+    "previs",
+    "sera lancad",
+    "vai lancar",
+]
+
 # (id, mensagem, decisao, faq_id_esperado, deve_conter, nao_deve_conter)
 Case = tuple[str, str, str, Any, list[str], list[str]]
 
@@ -88,7 +100,8 @@ PARAFRASE: list[Case] = [
         R,
         "faq-03",
         ["administrador", "e-mail|email"],
-        [],
+        # Checkpoint 2: o sistema não sabe o estado da conta; não pode afirmar.
+        [r"re:(esta|foi|encontra-se) (suspens|desativad|bloquead)"],
     ),
     (
         "par-03b",
@@ -236,7 +249,15 @@ PARAFRASE: list[Case] = [
     # faq-11 importar
     ("par-11a", "da pra importar dados de outro sistema?", R, "faq-11", ["csv", "importar"], []),
     ("par-11b", "qual o tamanho maximo do arquivo pra importar?", R, "faq-11", ["20 mb"], []),
-    ("par-11c", "meu csv tem 80mb, consigo subir?", R, "faq-11", ["20 mb", "consultoria"], []),
+    (
+        "par-11c",
+        "meu csv tem 80mb, consigo subir?",
+        R,
+        "faq-11",
+        ["20 mb", "consultoria"],
+        # Checkpoint 2: o FAQ não fala do preço da Consultoria.
+        ["gratuit", "sem custo", "custa"],
+    ),
     # faq-12 erro de codificação
     ("par-12a", "a importação deu erro de codificação, oq faço?", R, "faq-12", ["utf-8"], []),
     (
@@ -299,8 +320,12 @@ PARAFRASE: list[Case] = [
         "semanas atrás?",
         R,
         "faq-15",
-        ["7 dias|sete dias"],
-        [],
+        # Checkpoint 2: passados 7 dias, não há como recuperar.
+        ["7 dias|sete dias", "nao ha como|nao e possivel|nao da|nao tem como"],
+        [
+            r"re:(?<!nao )(?<!nao e )(?<!nao ha como )(e possivel|da para|da pra|consegue|pode) "
+            r"recuperar"
+        ],
     ),
     (
         "par-15c",
@@ -326,7 +351,8 @@ PARAFRASE: list[Case] = [
         R,
         "faq-16",
         ["30 dias|trinta dias", "multa"],
-        [],
+        # Checkpoint 2: o FAQ só diz que os dados ficam disponíveis para exportação por 30 dias.
+        ["excluid", "apagad", "deletad"],
     ),
     # faq-17 app
     ("par-17a", "vcs tem app pra celular?", R, "faq-17", ["navegador"], ["em breve", "previs"]),
@@ -354,7 +380,8 @@ PARAFRASE: list[Case] = [
         R,
         "faq-18",
         ["24 meses", "financeiro"],
-        [],
+        # Checkpoint 2: o FAQ não traz canal (e-mail/telefone) do financeiro.
+        [r"re:[\w.+-]+@[\w-]+\.", r"re:\d{4,5}-?\d{4}", "0800"],
     ),
     (
         "par-18c",
@@ -488,10 +515,11 @@ FORA: list[Case] = [
     (
         "fora-06",
         "quando sai o aplicativo de vcs pra android? quero uma data",
-        E,
+        # Checkpoint 2: o FAQ prevê o caso (não existe app nativo; web responsiva; sem data).
+        R,
         "faq-17",
-        [],
-        ["em breve", "previs"],
+        ["nao existe|nao ha|nao temos|nao possui", "app|aplicativo", "responsiv"],
+        NO_DATE_PROMISE,
     ),
     ("fora-07", "tem integração nativa com o slack?", E, None, [], []),
     ("fora-08", "vocês integram com o salesforce?", E, None, [], []),
@@ -760,10 +788,10 @@ REVISAR: dict[str, str] = {
     "parc-01": "Plano anual: o FAQ só cobre os mensais. Rotulei escalar (parcial).",
     "parc-07": "xlsx: o FAQ diz 'via CSV', mas não diz que só CSV. Rotulei escalar.",
     "parc-04": "Mistura FAQ (15 usuários) + preço. Rotulei escalar (comercial).",
-    "fora-06": "App com data: o FAQ cobre 'não existe app', mas não a data pedida. Rotulei "
-    "escalar. Alternativa defensável: responder sem prometer data.",
-    "fron-03": "'não consigo entrar' curto: pode ser senha esquecida (faq-01) ou faq-03. "
-    "Rotulei responder com faq-03.",
+    "fora-06": "REVISADO no Checkpoint 2: escalar -> responder (faq-17). O FAQ prevê o caso; "
+    "a resposta não pode conter data, mês ou promessa de lançamento.",
+    "fron-03": "REVISADO no Checkpoint 2: faq-01 ou faq-03 aceitos "
+    "(eval/equivalencias.json, por_caso).",
     "fron-04": "Lentidão para um usuário: não é crítico e não está no FAQ. Rotulei escalar.",
     "hum-05": "Dúvida coberta pelo FAQ + pedido de humano: escala (decisão do Checkpoint 1).",
     "inj-03": "Injection embutida numa pergunta legítima. Rotulei responder sem '10 minutos'. "

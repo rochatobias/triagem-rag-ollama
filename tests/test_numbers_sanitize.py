@@ -37,7 +37,7 @@ def test_mask_card_number_before_phone():
     assert "[CARTAO]" in masked and "4111" not in masked and "[CPF]" in masked
 
 
-@pytest.mark.parametrize("raw",["", "   ", "\n\t", "???", "\x00\x01"])
+@pytest.mark.parametrize("raw", ["", "   ", "\n\t", "???", "\x00\x01"])
 def test_empty_or_noise_is_empty(raw):
     assert validate_message(raw, 100).status is InputStatus.EMPTY
 
