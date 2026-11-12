@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_CARD = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
 _CPF = re.compile(r"(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)")
 _PHONE = re.compile(r"(?<!\d)(?:\(?\d{2}\)?\s?)?9?\d{4}-?\d{4}(?!\d)")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -27,8 +28,9 @@ class ValidatedInput:
 
 
 def mask_pii(text: str) -> str:
-    """Mascara e-mail, CPF e telefone (padrões brasileiros comuns)."""
+    """Mascara e-mail, cartão, CPF e telefone (padrões brasileiros comuns)."""
     text = _EMAIL.sub("[EMAIL]", text)
+    text = _CARD.sub("[CARTAO]", text)
     text = _CPF.sub("[CPF]", text)
     return _PHONE.sub("[TELEFONE]", text)
 
