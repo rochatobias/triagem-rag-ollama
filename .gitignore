@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Configuração local
+.env
+
+# Dados gerados localmente (índice, banco, logs)
+data/
+*.sqlite
+*.sqlite3
+*.npy
+*.log
+
+logs/
+
+# Configuração local do Claude Code (o agente revisor em .claude/agents/ é versionado)
+.claude/settings.local.json
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store

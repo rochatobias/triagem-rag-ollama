@@ -1,0 +1,26 @@
+services:
+  ollama:
+    # Versão fixada (conferida no Docker Hub em 2026-11-12); evita mudanças silenciosas de "latest".
+    image: ollama/ollama:0.40.16
+    container_name: triagem-ollama
+    restart: unless-stopped
+    ports:
+      # Apenas loopback: portas publicadas pelo Docker ignoram o ufw.
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      # Desliga modelos de nuvem e busca web do Ollama (docs.ollama.com/faq).
+      OLLAMA_NO_CLOUD: "1"
+      # Mantém o modelo carregado entre chamadas; cada requisição ainda pode sobrescrever.
+      # [ASSUMIDO] 30m: cobre uma sessão de demo/avaliação sem recarga; padrão do Ollama é 5m.
+      OLLAMA_KEEP_ALIVE: "30m"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  ollama_models:

@@ -1,0 +1,168 @@
+{
+  "measured_at": "2026-11-12T22:05:06.357039+00:00",
+  "ollama_version": "0.40.16",
+  "host": {
+    "machine": "x86_64",
+    "cpus": 8
+  },
+  "gen_model": "llama3.1:8b",
+  "embed_model": "nomic-embed-text:v1.5",
+  "gen_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 64
+  },
+  "gen_prompt": "Responda em uma frase, em português: como redefinir a senha de um sistema web?",
+  "generate": {
+    "cold": {
+      "total_duration": 17809754685,
+      "load_duration": 6317115078,
+      "prompt_eval_count": 34,
+      "prompt_eval_duration": 1985364000,
+      "eval_count": 64,
+      "eval_duration": 9496664000,
+      "wall_s": 17.811,
+      "tokens_per_s": 6.74,
+      "prompt_tokens_per_s": 17.13,
+      "response": "Para redefinir a senha de um sistema web, geralmente você precisará acessar a página de login e clicar em \"Esqueci a senha\" ou \"Redefinir senha\", onde você receberá um e-mail com um link para redefinição de senha ou um código para inser"
+    },
+    "warm_runs": [
+      {
+        "total_duration": 9558077138,
+        "load_duration": 1213076,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 149147000,
+        "eval_count": 64,
+        "eval_duration": 9403702000,
+        "wall_s": 9.56,
+        "tokens_per_s": 6.81,
+        "prompt_tokens_per_s": 227.96,
+        "response": "Para redefinir a senha de um sistema web, geralmente você precisará acessar a página de login e clicar em \"Esqueci a senha\" ou \"Redefinir senha\", onde você receberá um e-mail com um link para redefinir a senha ou um código para inser"
+      },
+      {
+        "total_duration": 9576592120,
+        "load_duration": 658128,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 148206000,
+        "eval_count": 64,
+        "eval_duration": 9419761000,
+        "wall_s": 9.578,
+        "tokens_per_s": 6.79,
+        "prompt_tokens_per_s": 229.41,
+        "response": "Para redefinir a senha de um sistema web, geralmente você precisará acessar a página de login e clicar em \"Esqueci a senha\" ou \"Redefinir senha\", onde você receberá um e-mail com um link para redefinir a senha ou um código para inser"
+      },
+      {
+        "total_duration": 9957287463,
+        "load_duration": 661426,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 149412000,
+        "eval_count": 64,
+        "eval_duration": 9805594000,
+        "wall_s": 9.959,
+        "tokens_per_s": 6.53,
+        "prompt_tokens_per_s": 227.56,
+        "response": "Para redefinir a senha de um sistema web, geralmente você precisará acessar a página de login e clicar em \"Esqueci a senha\" ou \"Redefinir senha\", onde você receberá um e-mail com um link para redefinir a senha ou um código para inser"
+      },
+      {
+        "total_duration": 10013825175,
+        "load_duration": 854357,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 164048000,
+        "eval_count": 64,
+        "eval_duration": 9846974000,
+        "wall_s": 10.016,
+        "tokens_per_s": 6.5,
+        "prompt_tokens_per_s": 207.26,
+        "response": "Para redefinir a senha de um sistema web, geralmente você precisará acessar a página de login e clicar em \"Esqueci a senha\" ou \"Redefinir senha\", onde você receberá um e-mail com um link para redefinir a senha ou um código para inser"
+      },
+      {
+        "total_duration": 10099401132,
+        "load_duration": 649889,
+        "prompt_eval_count": 34,
+        "prompt_eval_duration": 156053000,
+        "eval_count": 64,
+        "eval_duration": 9941060000,
+        "wall_s": 10.101,
+        "tokens_per_s": 6.44,
+        "prompt_tokens_per_s": 217.87,
+        "response": "Para redefinir a senha de um sistema web, geralmente você precisará acessar a página de login e clicar em \"Esqueci a senha\" ou \"Redefinir senha\", onde você receberá um e-mail com um link para redefinir a senha ou um código para inser"
+      }
+    ],
+    "warm_summary": {
+      "wall_s": {
+        "min": 9.56,
+        "median": 9.959,
+        "max": 10.101
+      },
+      "tokens_per_s": {
+        "min": 6.44,
+        "median": 6.53,
+        "max": 6.81
+      },
+      "prompt_tokens_per_s": {
+        "min": 207.26,
+        "median": 227.56,
+        "max": 229.41
+      },
+      "eval_count": {
+        "min": 64,
+        "median": 64,
+        "max": 64
+      }
+    }
+  },
+  "embed": {
+    "cold": {
+      "total_duration": 582446190,
+      "load_duration": 532763999,
+      "prompt_eval_count": 21,
+      "wall_s": 0.587,
+      "dim": 768
+    },
+    "warm_runs": [
+      {
+        "total_duration": 50944970,
+        "load_duration": 1017278,
+        "prompt_eval_count": 21,
+        "wall_s": 0.053,
+        "dim": 768
+      },
+      {
+        "total_duration": 44582256,
+        "load_duration": 955714,
+        "prompt_eval_count": 21,
+        "wall_s": 0.046,
+        "dim": 768
+      },
+      {
+        "total_duration": 41919459,
+        "load_duration": 549761,
+        "prompt_eval_count": 21,
+        "wall_s": 0.045,
+        "dim": 768
+      },
+      {
+        "total_duration": 45160416,
+        "load_duration": 1045093,
+        "prompt_eval_count": 21,
+        "wall_s": 0.046,
+        "dim": 768
+      },
+      {
+        "total_duration": 41126638,
+        "load_duration": 660343,
+        "prompt_eval_count": 21,
+        "wall_s": 0.042,
+        "dim": 768
+      }
+    ],
+    "warm_summary": {
+      "wall_s": {
+        "min": 0.042,
+        "median": 0.046,
+        "max": 0.053
+      }
+    }
+  }
+}
