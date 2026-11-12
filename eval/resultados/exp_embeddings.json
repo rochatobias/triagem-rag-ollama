@@ -1,0 +1,152 @@
+{
+  "criterio": "maior hit@1 relaxado na calibração; desempate MRR, depois hit@3",
+  "escolhida": "question_answer",
+  "info": {
+    "ollama": "0.40.16",
+    "gen_model": "llama3.1:8b",
+    "gen_digest": "46e0c10c039e",
+    "embed_model": "nomic-embed-text:v1.5",
+    "num_thread": 6,
+    "num_ctx": 2048,
+    "answer_num_predict": 160,
+    "maquina": "ver docs/ambiente.md (Core Ultra 5 226V, 8 núcleos, 15 GiB, só CPU)"
+  },
+  "resultados": [
+    {
+      "variante": "question",
+      "content": "question",
+      "use_prefix": false,
+      "ms_por_consulta": 41.1,
+      "calibracao": {
+        "estrito": {
+          "n": 55,
+          "hit@1": 42,
+          "hit@3": 45,
+          "mrr": 0.8125
+        },
+        "relaxado": {
+          "n": 55,
+          "hit@1": 42,
+          "hit@3": 45,
+          "mrr": 0.8125
+        }
+      },
+      "teste": {
+        "estrito": {
+          "n": 31,
+          "hit@1": 24,
+          "hit@3": 27,
+          "mrr": 0.8328
+        },
+        "relaxado": {
+          "n": 31,
+          "hit@1": 24,
+          "hit@3": 27,
+          "mrr": 0.8328
+        }
+      }
+    },
+    {
+      "variante": "question+prefixo",
+      "content": "question",
+      "use_prefix": true,
+      "ms_por_consulta": 46.5,
+      "calibracao": {
+        "estrito": {
+          "n": 55,
+          "hit@1": 42,
+          "hit@3": 47,
+          "mrr": 0.8161
+        },
+        "relaxado": {
+          "n": 55,
+          "hit@1": 42,
+          "hit@3": 47,
+          "mrr": 0.8161
+        }
+      },
+      "teste": {
+        "estrito": {
+          "n": 31,
+          "hit@1": 23,
+          "hit@3": 29,
+          "mrr": 0.8323
+        },
+        "relaxado": {
+          "n": 31,
+          "hit@1": 23,
+          "hit@3": 29,
+          "mrr": 0.8323
+        }
+      }
+    },
+    {
+      "variante": "question_answer",
+      "content": "question_answer",
+      "use_prefix": false,
+      "ms_por_consulta": 40.5,
+      "calibracao": {
+        "estrito": {
+          "n": 55,
+          "hit@1": 50,
+          "hit@3": 51,
+          "mrr": 0.9237
+        },
+        "relaxado": {
+          "n": 55,
+          "hit@1": 51,
+          "hit@3": 51,
+          "mrr": 0.9359
+        }
+      },
+      "teste": {
+        "estrito": {
+          "n": 31,
+          "hit@1": 24,
+          "hit@3": 31,
+          "mrr": 0.871
+        },
+        "relaxado": {
+          "n": 31,
+          "hit@1": 24,
+          "hit@3": 31,
+          "mrr": 0.871
+        }
+      }
+    },
+    {
+      "variante": "question_answer+prefixo",
+      "content": "question_answer",
+      "use_prefix": true,
+      "ms_por_consulta": 45.9,
+      "calibracao": {
+        "estrito": {
+          "n": 55,
+          "hit@1": 45,
+          "hit@3": 49,
+          "mrr": 0.869
+        },
+        "relaxado": {
+          "n": 55,
+          "hit@1": 45,
+          "hit@3": 49,
+          "mrr": 0.8702
+        }
+      },
+      "teste": {
+        "estrito": {
+          "n": 31,
+          "hit@1": 24,
+          "hit@3": 27,
+          "mrr": 0.8452
+        },
+        "relaxado": {
+          "n": 31,
+          "hit@1": 24,
+          "hit@3": 27,
+          "mrr": 0.8452
+        }
+      }
+    }
+  ]
+}
