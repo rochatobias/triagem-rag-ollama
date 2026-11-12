@@ -1,0 +1,69 @@
+"""Configuração via variáveis de ambiente (prefixo nenhum; lê também `.env`).
+
+Valores marcados [ASSUMIDO] são pontos de partida até serem substituídos por medição
+(ver docs/plano.md e eval/resultados/).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # Ollama (local). Verificado: docs/ambiente.md.
+    ollama_url: str = "http://127.0.0.1:11434"
+    gen_model: str = "llama3.1:8b"
+    embed_model: str = "nomic-embed-text:v1.5"
+    keep_alive: str = "30m"  # [ASSUMIDO] cobre uma sessão de demo/eval sem recarga.
+    request_timeout_s: float = 300.0  # [ASSUMIDO] geração em CPU leva dezenas de segundos.
+    seed: int = 42
+    # Medido (eval/resultados/threads.json): o Ollama escolheu 2 threads nesta CPU (4P+4E);
+    # com 8, a leitura de prompt subiu de 18.5 para 36.3 tok/s e a geração de 6.2 para 12.4.
+    # None = deixa o Ollama decidir.
+    num_thread: int | None = 8
+
+    # Contexto e tetos de saída, a partir de eval/resultados/latencia_pipeline.json:
+    # - pior prompt de geração (3 maiores trechos + mensagem no limite) = 1139 tokens;
+    #   1139 + answer_num_predict (160) = 1299 < 2048. Se k ou max_message_chars mudarem,
+    #   é preciso remedir.
+    # - o JSON de intenção mediu 13–14 tokens; 32 dá folga sem custo (o modelo para no JSON).
+    # - a maior resposta medida tem 110 tokens (n=14, nenhuma cortada). 160 = 110 + folga
+    #   [ASSUMIDO]; o eval conta as respostas cortadas (done_reason == "length").
+    num_ctx: int = 2048
+    intent_num_predict: int = 32
+    answer_num_predict: int = 160
+
+    # Base de conhecimento e índice.
+    faq_path: Path = ROOT / "input" / "faq_interno.md"
+    faq_expected_entries: int = 18
+    data_dir: Path = ROOT / "data"
+    embed_content: Literal["question", "question_answer"] = "question_answer"  # [ASSUMIDO]
+    embed_use_prefix: bool = True  # [ASSUMIDO] model card exige; experimento decide.
+
+    # Busca e portões. Limiares [ASSUMIDO] até a calibração (Fase 4).
+    top_k: int = 3
+    tau_sim: float = 0.5
+    tau_margin: float = 0.0
+    grounding_gate_enabled: bool = True
+
+    # Validação de entrada.
+    max_message_chars: int = 2000  # [ASSUMIDO] ~1 página de texto; acima disso, humano lê.
+
+    @property
+    def index_dir(self) -> Path:
+        return self.data_dir / "index"
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "triagem.sqlite"
+
+
+def get_settings() -> Settings:
+    return Settings()

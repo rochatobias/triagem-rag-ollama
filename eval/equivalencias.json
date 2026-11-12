@@ -1,0 +1,38 @@
+{
+  "_descricao": "Grupos de entradas do FAQ que contêm o MESMO fato exigido. Definidos antes de qualquer experimento (decisão do Checkpoint 1). Usados só para o hit@k relaxado; a correção da resposta continua decidida por deve_conter/nao_deve_conter.",
+  "_definido_em": "2026-11-12",
+  "grupos": [
+    {
+      "id": "limite_usuarios_por_plano",
+      "faq_ids": ["faq-04", "faq-05"],
+      "fato": "Plano Básico: 3 usuários; Pro: 15; Enterprise: sem limite.",
+      "evidencia": {
+        "faq-04": "O Plano Básico permite até 3 usuários, o Pro até 15, e o Enterprise não tem limite.",
+        "faq-05": "Plano Básico: 3 usuários. Plano Pro: 15 usuários. Plano Enterprise: ilimitado."
+      }
+    },
+    {
+      "id": "prazo_resposta_suporte",
+      "faq_ids": ["faq-07", "faq-08"],
+      "fato": "Suporte incluso responde em até 24 horas úteis; Suporte Premium em até 2 horas úteis.",
+      "evidencia": {
+        "faq-07": "resposta em até 24 horas úteis. [...] com primeira resposta em até 2 horas úteis.",
+        "faq-08": "Suporte incluso: até 24 horas úteis. Suporte Premium: até 2 horas úteis."
+      }
+    }
+  ],
+  "_rejeitados": [
+    {
+      "faq_ids": ["faq-01", "faq-02"],
+      "motivo": "Ambas citam 'Esqueci minha senha', mas só a faq-01 traz o e-mail cadastrado, o prazo de 5 minutos e a validade de 30 minutos."
+    },
+    {
+      "faq_ids": ["faq-13", "faq-14"],
+      "motivo": "Só a faq-13 diz que o Plano Básico não tem API; só a faq-14 traz os limites de requisições."
+    },
+    {
+      "faq_ids": ["faq-10", "faq-16"],
+      "motivo": "Só a faq-16 traz os 30 dias de exportação após o vencimento; a faq-10 traz o formato e o prazo da exportação."
+    }
+  ]
+}

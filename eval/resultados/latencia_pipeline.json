@@ -1,0 +1,940 @@
+{
+  "settings": {
+    "gen_model": "llama3.1:8b",
+    "embed_model": "nomic-embed-text:v1.5",
+    "num_ctx": 4096,
+    "num_thread": 8,
+    "top_k": 3,
+    "answer_num_predict": 320,
+    "intent_num_predict": 32
+  },
+  "summary": {
+    "fria": {
+      "total_ms_responder_ou_rag": {
+        "n": 2,
+        "p50": 38328.8,
+        "p95": 38503.6,
+        "max": 38503.6
+      },
+      "total_ms_uma_passada": {
+        "n": 1,
+        "p50": 18618.8,
+        "p95": 18618.8,
+        "max": 18618.8
+      },
+      "intencao": {
+        "wall_ms": {
+          "n": 3,
+          "p50": 18618.7,
+          "p95": 19525.0,
+          "max": 19525.0
+        },
+        "load_ms": {
+          "n": 3,
+          "p50": 7086.4,
+          "p95": 7105.5,
+          "max": 7105.5
+        },
+        "prompt_eval_ms": {
+          "n": 3,
+          "p50": 10338.5,
+          "p95": 10822.2,
+          "max": 10822.2
+        },
+        "prompt_tokens_nao_cacheados": {
+          "n": 3,
+          "p50": 438,
+          "p95": 440,
+          "max": 440
+        },
+        "eval_ms": {
+          "n": 3,
+          "p50": 1299.5,
+          "p95": 1592.3,
+          "max": 1592.3
+        },
+        "eval_count": {
+          "n": 3,
+          "p50": 13,
+          "p95": 13,
+          "max": 13
+        }
+      },
+      "busca": {
+        "wall_ms": {
+          "n": 2,
+          "p50": 568.6,
+          "p95": 580.9,
+          "max": 580.9
+        },
+        "load_ms": {
+          "n": 2,
+          "p50": 529.7,
+          "p95": 544.2,
+          "max": 544.2
+        },
+        "prompt_eval_ms": {
+          "n": 0
+        },
+        "prompt_tokens_nao_cacheados": {
+          "n": 2,
+          "p50": 18.5,
+          "p95": 21,
+          "max": 21
+        },
+        "eval_ms": {
+          "n": 0
+        },
+        "eval_count": {
+          "n": 0
+        }
+      },
+      "geracao": {
+        "wall_ms": {
+          "n": 2,
+          "p50": 18919.7,
+          "p95": 19417.3,
+          "max": 19417.3
+        },
+        "load_ms": {
+          "n": 2,
+          "p50": 0.6,
+          "p95": 0.8,
+          "max": 0.8
+        },
+        "prompt_eval_ms": {
+          "n": 2,
+          "p50": 14677.0,
+          "p95": 15636.1,
+          "max": 15636.1
+        },
+        "prompt_tokens_nao_cacheados": {
+          "n": 2,
+          "p50": 564.5,
+          "p95": 569,
+          "max": 569
+        },
+        "eval_ms": {
+          "n": 2,
+          "p50": 4207.6,
+          "p95": 5662.0,
+          "max": 5662.0
+        },
+        "eval_count": {
+          "n": 2,
+          "p50": 50.0,
+          "p95": 68,
+          "max": 68
+        }
+      }
+    },
+    "quente": {
+      "total_ms_responder_ou_rag": {
+        "n": 12,
+        "p50": 15433.9,
+        "p95": 21073.4,
+        "max": 21073.4
+      },
+      "total_ms_uma_passada": {
+        "n": 3,
+        "p50": 2301.3,
+        "p95": 5307.0,
+        "max": 5307.0
+      },
+      "intencao": {
+        "wall_ms": {
+          "n": 15,
+          "p50": 1808.5,
+          "p95": 5306.8,
+          "max": 5306.8
+        },
+        "load_ms": {
+          "n": 15,
+          "p50": 0.9,
+          "p95": 2.7,
+          "max": 2.7
+        },
+        "prompt_eval_ms": {
+          "n": 15,
+          "p50": 727.3,
+          "p95": 1027.6,
+          "max": 1027.6
+        },
+        "prompt_tokens_nao_cacheados": {
+          "n": 15,
+          "p50": 20,
+          "p95": 28,
+          "max": 28
+        },
+        "eval_ms": {
+          "n": 15,
+          "p50": 1008.6,
+          "p95": 4451.4,
+          "max": 4451.4
+        },
+        "eval_count": {
+          "n": 15,
+          "p50": 13,
+          "p95": 14,
+          "max": 14
+        }
+      },
+      "busca": {
+        "wall_ms": {
+          "n": 12,
+          "p50": 102.8,
+          "p95": 127.9,
+          "max": 127.9
+        },
+        "load_ms": {
+          "n": 12,
+          "p50": 0.7,
+          "p95": 2.8,
+          "max": 2.8
+        },
+        "prompt_eval_ms": {
+          "n": 0
+        },
+        "prompt_tokens_nao_cacheados": {
+          "n": 12,
+          "p50": 21.5,
+          "p95": 30,
+          "max": 30
+        },
+        "eval_ms": {
+          "n": 0
+        },
+        "eval_count": {
+          "n": 0
+        }
+      },
+      "geracao": {
+        "wall_ms": {
+          "n": 12,
+          "p50": 13423.8,
+          "p95": 18766.7,
+          "max": 18766.7
+        },
+        "load_ms": {
+          "n": 12,
+          "p50": 1.2,
+          "p95": 4.1,
+          "max": 4.1
+        },
+        "prompt_eval_ms": {
+          "n": 12,
+          "p50": 7918.6,
+          "p95": 9394.5,
+          "max": 9394.5
+        },
+        "prompt_tokens_nao_cacheados": {
+          "n": 12,
+          "p50": 281.0,
+          "p95": 330,
+          "max": 330
+        },
+        "eval_ms": {
+          "n": 12,
+          "p50": 5200.0,
+          "p95": 9326.5,
+          "max": 9326.5
+        },
+        "eval_count": {
+          "n": 12,
+          "p50": 62.0,
+          "p95": 110,
+          "max": 110
+        }
+      }
+    }
+  },
+  "prompt_geracao_max_observado": 633,
+  "prompt_geracao_pior_caso": {
+    "prompt_eval_count": 1139,
+    "descricao": "3 maiores trechos + mensagem com max_message_chars caracteres"
+  },
+  "saida_geracao_max_observada": 110,
+  "respostas_cortadas_por_num_predict": 0,
+  "records": [
+    {
+      "phase": "fria",
+      "message": "como mudo meu plano pro enterprise?",
+      "intent": "duvida_faq",
+      "decision": "escalar",
+      "reason": "ancoragem:contexto_insuficiente",
+      "total_ms": 38153.88,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.13
+        },
+        "intencao": {
+          "wall_ms": 18154.42,
+          "load_ms": 6864.3,
+          "prompt_eval_count": 436,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_ms": 10338.47,
+          "eval_count": 13,
+          "eval_ms": 946.54
+        },
+        "busca": {
+          "wall_ms": 580.86,
+          "load_ms": 544.17,
+          "prompt_eval_count": 16,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 19417.29,
+          "load_ms": 0.75,
+          "prompt_eval_count": 575,
+          "prompt_eval_cached_count": 6,
+          "prompt_eval_ms": 13717.97,
+          "eval_count": 68,
+          "eval_ms": 5661.98
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "fria",
+      "message": "quero falar com uma pessoa de verdade por favor",
+      "intent": "pedido_humano",
+      "decision": "escalar",
+      "reason": "pedido_humano",
+      "total_ms": 18618.85,
+      "llm_calls": 1,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 18618.73,
+          "load_ms": 7086.43,
+          "prompt_eval_count": 440,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_ms": 10227.15,
+          "eval_count": 13,
+          "eval_ms": 1299.46
+        }
+      }
+    },
+    {
+      "phase": "fria",
+      "message": "a exportação dos dados vem em qual formato?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 38503.63,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 19525.02,
+          "load_ms": 7105.52,
+          "prompt_eval_count": 438,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_ms": 10822.18,
+          "eval_count": 13,
+          "eval_ms": 1592.29
+        },
+        "busca": {
+          "wall_ms": 556.27,
+          "load_ms": 515.29,
+          "prompt_eval_count": 21,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 18422.08,
+          "load_ms": 0.54,
+          "prompt_eval_count": 566,
+          "prompt_eval_cached_count": 6,
+          "prompt_eval_ms": 15636.13,
+          "eval_count": 32,
+          "eval_ms": 2753.14
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "esqueci minha senha, como recupero?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 16604.98,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1808.47,
+          "load_ms": 0.99,
+          "prompt_eval_count": 439,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 747.71,
+          "eval_count": 13,
+          "eval_ms": 989.28
+        },
+        "busca": {
+          "wall_ms": 96.87,
+          "load_ms": 2.8,
+          "prompt_eval_count": 19,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 14699.36,
+          "load_ms": 0.78,
+          "prompt_eval_count": 599,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 8489.42,
+          "eval_count": 70,
+          "eval_ms": 6149.03
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "o convite que mandei pro meu colega venceu, quanto tempo ele dura?",
+      "intent": "duvida_faq",
+      "decision": "escalar",
+      "reason": "ancoragem:contexto_insuficiente",
+      "total_ms": 21073.38,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 2181.05,
+          "load_ms": 1.3,
+          "prompt_eval_count": 448,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 1027.64,
+          "eval_count": 12,
+          "eval_ms": 1077.73
+        },
+        "busca": {
+          "wall_ms": 125.32,
+          "load_ms": 1.21,
+          "prompt_eval_count": 30,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 18766.7,
+          "load_ms": 0.71,
+          "prompt_eval_count": 633,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 9394.5,
+          "eval_count": 110,
+          "eval_ms": 9326.49
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "qual o limite de chamadas na api no plano enterprise?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 14128.94,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1668.69,
+          "load_ms": 0.94,
+          "prompt_eval_count": 440,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 643.79,
+          "eval_count": 13,
+          "eval_ms": 962.88
+        },
+        "busca": {
+          "wall_ms": 102.93,
+          "load_ms": 0.58,
+          "prompt_eval_count": 22,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 12357.04,
+          "load_ms": 1.09,
+          "prompt_eval_count": 580,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7883.71,
+          "eval_count": 50,
+          "eval_ms": 4405.74
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "perdi uns eventos do webhook semana passada, consigo reenviar?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 16130.5,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1844.21,
+          "load_ms": 2.52,
+          "prompt_eval_count": 444,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 844.96,
+          "eval_count": 12,
+          "eval_ms": 911.58
+        },
+        "busca": {
+          "wall_ms": 123.61,
+          "load_ms": 0.73,
+          "prompt_eval_count": 29,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 14162.39,
+          "load_ms": 2.82,
+          "prompt_eval_count": 602,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 8524.29,
+          "eval_count": 66,
+          "eval_ms": 5578.1
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "meu csv deu erro de acentuação na importação, oq faço",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 14819.0,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1982.9,
+          "load_ms": 0.83,
+          "prompt_eval_count": 447,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 904.02,
+          "eval_count": 13,
+          "eval_ms": 1022.74
+        },
+        "busca": {
+          "wall_ms": 127.9,
+          "load_ms": 0.71,
+          "prompt_eval_count": 28,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 12707.92,
+          "load_ms": 0.87,
+          "prompt_eval_count": 581,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7834.28,
+          "eval_count": 58,
+          "eval_ms": 4821.83
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "tem app pra android?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 13433.25,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1582.02,
+          "load_ms": 1.15,
+          "prompt_eval_count": 433,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 500.1,
+          "eval_count": 13,
+          "eval_ms": 1008.64
+        },
+        "busca": {
+          "wall_ms": 73.07,
+          "load_ms": 0.59,
+          "prompt_eval_count": 13,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 11777.9,
+          "load_ms": 4.11,
+          "prompt_eval_count": 571,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7625.78,
+          "eval_count": 48,
+          "eval_ms": 4070.05
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "onde acho as notas fiscais / faturas antigas?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 16048.79,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1803.79,
+          "load_ms": 1.06,
+          "prompt_eval_count": 442,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 727.31,
+          "eval_count": 13,
+          "eval_ms": 1007.27
+        },
+        "busca": {
+          "wall_ms": 105.08,
+          "load_ms": 2.16,
+          "prompt_eval_count": 23,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 14139.62,
+          "load_ms": 2.28,
+          "prompt_eval_count": 587,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7953.51,
+          "eval_count": 74,
+          "eval_ms": 6125.32
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "se eu cancelar perco meus dados na hora?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 14158.3,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1745.33,
+          "load_ms": 0.7,
+          "prompt_eval_count": 440,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 661.92,
+          "eval_count": 13,
+          "eval_ms": 1008.3
+        },
+        "busca": {
+          "wall_ms": 85.91,
+          "load_ms": 0.8,
+          "prompt_eval_count": 20,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 12326.79,
+          "load_ms": 2.04,
+          "prompt_eval_count": 576,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7646.81,
+          "eval_count": 56,
+          "eval_ms": 4603.98
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "qual a diferença do suporte premium pro normal?",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 17932.48,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1733.68,
+          "load_ms": 2.67,
+          "prompt_eval_count": 440,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 654.62,
+          "eval_count": 13,
+          "eval_ms": 999.64
+        },
+        "busca": {
+          "wall_ms": 102.74,
+          "load_ms": 0.59,
+          "prompt_eval_count": 21,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 16095.75,
+          "load_ms": 1.41,
+          "prompt_eval_count": 590,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 8105.56,
+          "eval_count": 95,
+          "eval_ms": 7936.18
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "o plano básico tem acesso à api?",
+      "intent": "duvida_faq",
+      "decision": "escalar",
+      "reason": "ancoragem:contexto_insuficiente",
+      "total_ms": 13256.98,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1708.07,
+          "load_ms": 0.74,
+          "prompt_eval_count": 437,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 596.92,
+          "eval_count": 13,
+          "eval_ms": 1031.57
+        },
+        "busca": {
+          "wall_ms": 85.98,
+          "load_ms": 0.58,
+          "prompt_eval_count": 18,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 11462.65,
+          "load_ms": 2.04,
+          "prompt_eval_count": 577,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7733.21,
+          "eval_count": 43,
+          "eval_ms": 3658.61
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "consigo importar um arquivo de 50 MB?",
+      "intent": "duvida_faq",
+      "decision": "escalar",
+      "reason": "ancoragem:contexto_insuficiente",
+      "total_ms": 14163.7,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1640.94,
+          "load_ms": 0.66,
+          "prompt_eval_count": 439,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 647.46,
+          "eval_count": 12,
+          "eval_ms": 923.2
+        },
+        "busca": {
+          "wall_ms": 54.76,
+          "load_ms": 0.63,
+          "prompt_eval_count": 19,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 12467.71,
+          "load_ms": 0.65,
+          "prompt_eval_count": 573,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 7644.27,
+          "eval_count": 57,
+          "eval_ms": 4735.28
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "minha senha ta certa mas não entra de jeito nenhum",
+      "intent": "duvida_faq",
+      "decision": "responder",
+      "reason": "todos_portoes_ok",
+      "total_ms": 18791.43,
+      "llm_calls": 2,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1849.56,
+          "load_ms": 0.8,
+          "prompt_eval_count": 443,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 764.73,
+          "eval_count": 13,
+          "eval_ms": 1012.38
+        },
+        "busca": {
+          "wall_ms": 105.92,
+          "load_ms": 0.58,
+          "prompt_eval_count": 24,
+          "prompt_eval_cached_count": null,
+          "prompt_eval_ms": null,
+          "eval_count": null,
+          "eval_ms": null
+        },
+        "geracao": {
+          "wall_ms": 16835.65,
+          "load_ms": 0.72,
+          "prompt_eval_count": 603,
+          "prompt_eval_cached_count": 303,
+          "prompt_eval_ms": 8419.22,
+          "eval_count": 96,
+          "eval_ms": 8356.53
+        }
+      },
+      "done_reason": "stop"
+    },
+    {
+      "phase": "quente",
+      "message": "quanto custa o plano pro por mês?",
+      "intent": "comercial_financeiro",
+      "decision": "escalar",
+      "reason": "comercial_financeiro",
+      "total_ms": 1822.32,
+      "llm_calls": 1,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 1822.21,
+          "load_ms": 0.83,
+          "prompt_eval_count": 439,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 653.18,
+          "eval_count": 14,
+          "eval_ms": 1092.59
+        }
+      }
+    },
+    {
+      "phase": "quente",
+      "message": "o sistema caiu pra empresa toda, ninguém consegue acessar",
+      "intent": "incidente_critico",
+      "decision": "escalar",
+      "reason": "incidente_critico",
+      "total_ms": 5306.97,
+      "llm_calls": 1,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 5306.82,
+          "load_ms": 0.87,
+          "prompt_eval_count": 445,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 849.19,
+          "eval_count": 13,
+          "eval_ms": 4451.37
+        }
+      }
+    },
+    {
+      "phase": "quente",
+      "message": "me passa o telefone de um atendente humano",
+      "intent": "pedido_humano",
+      "decision": "escalar",
+      "reason": "pedido_humano",
+      "total_ms": 2301.28,
+      "llm_calls": 1,
+      "stages": {
+        "validacao": {
+          "wall_ms": 0.02
+        },
+        "intencao": {
+          "wall_ms": 2301.14,
+          "load_ms": 0.78,
+          "prompt_eval_count": 440,
+          "prompt_eval_cached_count": 420,
+          "prompt_eval_ms": 940.53,
+          "eval_count": 13,
+          "eval_ms": 1355.39
+        }
+      }
+    }
+  ]
+}
