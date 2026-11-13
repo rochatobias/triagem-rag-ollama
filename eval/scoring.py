@@ -103,13 +103,29 @@ class Outcome:
     faq_ids_used: tuple[str, ...] = ()
 
 
-def decide(rec: dict[str, Any], tau_sim: float, tau_margin: float, gate2: bool) -> Outcome:
+def decide(
+    rec: dict[str, Any],
+    tau_sim: float,
+    tau_margin: float,
+    gate2: bool,
+    *,
+    internal_rule: tuple[str, ...] = (),
+    judge: str | None = None,
+) -> Outcome:
     """Reaplica os portões a um registro gravado com force_generation=True.
 
     `rec` contém o trace do pipeline rodado com limiares neutros (o portão 1 sempre passa),
     para que a varredura não precise reexecutar o LLM.
+    `internal_rule`: ids que, como top-1, escalam como incidente (regra do Checkpoint 3).
+    `judge`: versão do juiz cujo veredito está em rec["juiz"][versao] (portão 3).
     """
     if rec["intent"] != "duvida_faq" or not rec.get("hits"):
+        return Outcome(rec["decision"], rec["reason"], rec["reply_kind"], rec["reply"])
+    top1 = rec["hits"][0]["faq_id"]
+    if top1 in internal_rule:
+        return Outcome("escalar", f"regra:top1_{top1}_incidente", "aviso_escalonamento", "")
+    if rec.get("generation") is None and rec["reason"].startswith("regra:"):
+        # registro gravado com a regra ligada no pipeline (sem geração)
         return Outcome(rec["decision"], rec["reason"], rec["reply_kind"], rec["reply"])
     s1, s2 = rec["s1"], rec["s2"]
     if s1 < tau_sim:
@@ -121,6 +137,12 @@ def decide(rec: dict[str, Any], tau_sim: float, tau_margin: float, gate2: bool) 
         return Outcome("escalar", "ancoragem:saida_invalida", "aviso_escalonamento", "")
     if gate2 and not rec["gate2_passed"]:
         return Outcome("escalar", f"ancoragem:{rec['gate2_reason']}", "aviso_escalonamento", "")
+    if judge is not None:
+        verdict = (rec.get("juiz") or {}).get(judge)
+        if verdict is None:
+            raise KeyError(f"{rec['id']}: sem veredito do juiz {judge} (rode run_eval.py juiz)")
+        if not verdict["passou"]:
+            return Outcome("escalar", f"juiz:{verdict['motivo']}", "aviso_escalonamento", "")
     return Outcome(
         "responder",
         "todos_portoes_ok",

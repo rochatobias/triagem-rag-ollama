@@ -54,6 +54,17 @@ class Settings(BaseSettings):
     tau_margin: float = 0.0
     grounding_gate_enabled: bool = True
 
+    # Regra de roteamento (Checkpoint 3): se a entrada mais similar for uma destas, escala
+    # como incidente crítico. A faq-09 é orientação ao atendente (manda consultar a página
+    # de status, mas não traz URL) e escalar incidentes foi decisão do Checkpoint 1.
+    escalate_if_top1: list[str] = ["faq-09"]
+
+    # Juiz LLM de fidelidade/completude (portão 3). Experimento do Checkpoint 3: só fica
+    # ligado se cumprir o critério de sucesso registrado em docs/plano.md (§8).
+    judge_enabled: bool = False
+    judge_version: str = "v1"
+    judge_num_predict: int = 24  # o JSON {"fiel":..,"completa":..} tem ~12 tokens
+
     # Validação de entrada.
     max_message_chars: int = 2000  # [ASSUMIDO] ~1 página de texto; acima disso, humano lê.
 

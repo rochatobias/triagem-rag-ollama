@@ -206,3 +206,21 @@ def test_choose_threshold_midpoint_of_zero_error_plateau():
 
 def test_choose_threshold_without_zero_error():
     assert choose_threshold(curve([(0.5, 3, 1), (0.6, 2, 1)])) == {"existe_faixa": False}
+
+
+def test_decide_internal_rule_and_judge():
+    r = rec(hits=[{"faq_id": "faq-09"}])
+    assert decide(r, -1, 0, True).decision == "responder"
+    out = decide(r, -1, 0, True, internal_rule=("faq-09",))
+    assert out.decision == "escalar" and out.reason == "regra:top1_faq-09_incidente"
+
+    judged = rec(juiz={"v1": {"passou": False, "motivo": "infiel"}})
+    assert decide(judged, -1, 0, True).decision == "responder"  # juiz não pedido
+    assert decide(judged, -1, 0, True, judge="v1").reason == "juiz:infiel"
+    ok = rec(juiz={"v1": {"passou": True, "motivo": None}})
+    assert decide(ok, -1, 0, True, judge="v1").decision == "responder"
+    # o juiz só é consultado se a resposta ainda poderia ser enviada
+    blocked = rec(gate2_passed=False, gate2_reason="numero_nao_ancorado")
+    assert decide(blocked, -1, 0, True, judge="v1").reason == "ancoragem:numero_nao_ancorado"
+    with pytest.raises(KeyError):
+        decide(rec(), -1, 0, True, judge="v1")

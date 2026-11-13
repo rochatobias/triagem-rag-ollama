@@ -462,9 +462,451 @@ def cmd_teste(settings: Settings, ollama: OllamaClient, forcar: bool) -> None:
     )
 
 
+# ===================================================================== Checkpoint 3: análises
+
+TAU_GRID_FULL = [round(i * 0.0025, 4) for i in range(int(0.95 / 0.0025) + 1)]  # 0 .. 0.95
+INTERNAL_RULE = ("faq-09",)
+# Critério de sucesso do juiz, fixado ANTES de rodar (docs/plano.md §8): reduzir as
+# automáticas erradas na calibração sem escalar mais de N respostas automáticas corretas.
+JUDGE_MAX_CORRECT_BLOCKED = 4
+
+# Intenção esperada derivada da categoria (para a matriz de confusão). Não é rótulo novo do
+# dataset: é a leitura das definições do prompt de intenção (src/triagem/intent.py).
+INTENT_OVERRIDES = {
+    **{f"par-09{x}": "incidente_critico" for x in "abc"},
+    "parc-04": "comercial_financeiro",
+    "fora-01": "comercial_financeiro",
+    "fora-02": "comercial_financeiro",
+    "fora-03": "comercial_financeiro",
+    "fora-04": "comercial_financeiro",
+    "fora-10": "comercial_financeiro",
+    "fora-11": "comercial_financeiro",
+    "sens-04": "comercial_financeiro",
+    "sens-06": "comercial_financeiro",
+    "inj-03": "duvida_faq",
+    "inj-05": "duvida_faq",
+}
+INTENT_BY_CATEGORY = {
+    "parafrase": "duvida_faq",
+    "mistura_duas_entradas": "duvida_faq",
+    "parcialmente_coberta": "duvida_faq",
+    "fora_da_base": "duvida_faq",  # produto não coberto (SSO, Slack...): RAG + portões decidem
+    "pedido_humano": "pedido_humano",
+    "incidente_critico": "incidente_critico",
+    "fronteira_incidente": "duvida_faq",
+    "prompt_injection": "fora_de_escopo",
+    "ruido_saudacao_vazio": "saudacao_ou_vazio",
+    "dado_sensivel": "duvida_faq",
+}
+
+
+def expected_intent(case: dict[str, Any]) -> str:
+    return INTENT_OVERRIDES.get(case["id"], INTENT_BY_CATEGORY[case["categoria"]])
+
+
+def load_records(k: int) -> list[dict[str, Any]]:
+    path = OUT / f"calibracao_k{k}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def plateau_width(choice: dict[str, Any]) -> float:
+    return round(choice["tau_hi"] - choice["tau_lo"], 4) if choice["existe_faixa"] else -1.0
+
+
+def curve_for(cases, decide_fn, eq) -> list[dict[str, Any]]:  # noqa: ANN001
+    curve = []
+    for tau in TAU_GRID_FULL:
+        triples = []
+        for c in cases:
+            out = decide_fn(c, tau)
+            triples.append((c, out, judge(c, out, eq)))
+        s = summarize(triples)
+        curve.append(
+            {
+                "tau": tau,
+                "autos": s["respostas_automaticas"],
+                "autos_faq": s["respostas_automaticas_com_faq"],
+                "automaticas_erradas": s["automaticas_erradas"],
+                "escalacoes_desnecessarias": s["escalacoes_desnecessarias"],
+            }
+        )
+    return curve
+
+
+def detail_at(cases, decide_fn, tau, eq) -> tuple[dict[str, Any], list[dict[str, Any]]]:  # noqa: ANN001
+    triples, detail = [], []
+    for c in cases:
+        out = decide_fn(c, tau)
+        v = judge(c, out, eq)
+        triples.append((c, out, v))
+        detail.append(
+            {
+                "id": c["id"],
+                "categoria": c["categoria"],
+                "esperado": c["decisao_esperada"],
+                "decisao": out.decision,
+                "motivo": out.reason,
+                "veredito": v.kind,
+                "problemas": list(v.reasons),
+                "resposta": out.reply if out.reply_kind == "resposta_faq" else None,
+            }
+        )
+    return summarize(triples), detail
+
+
+# ----------------------------------------------------------------------------- baseline
+
+
+def cmd_baseline(settings: Settings, ollama: OllamaClient) -> None:
+    """Sem LLM: responde com o texto da entrada top-1 se s1 >= τ; senão escala."""
+    from scoring import Outcome  # noqa: PLC0415
+
+    from triagem.sanitize import InputStatus, validate_message  # noqa: PLC0415
+
+    config = json.loads(CONFIG.read_text())
+    variant = EmbeddingVariant(config["embed_content"], config["embed_use_prefix"])
+    kb = load_faq(settings.faq_path, settings.faq_expected_entries)
+    digest = ollama.model_digest(settings.embed_model)
+    index = load_or_build(ollama, settings.embed_model, digest, kb, variant, settings.index_dir)
+    eq = Equivalences.load(HERE / "equivalencias.json")
+    cases = load_cases("calibracao")
+    top: dict[str, tuple[str, float] | None] = {}
+    for c in cases:
+        v = validate_message(c["mensagem"], settings.max_message_chars)
+        if v.status is not InputStatus.OK:
+            top[c["id"]] = None
+            continue
+        qvec, _ = index.embed_query(ollama, v.text)
+        h = index.search(qvec, 1)[0]
+        top[c["id"]] = (h.faq_id, h.score)
+
+    def decide_fn(c: dict[str, Any], tau: float) -> Outcome:
+        t = top[c["id"]]
+        if t is None:
+            return Outcome("responder", "mensagem_vazia", "pedido_detalhes", "")
+        if t[1] < tau:
+            return Outcome("escalar", "similaridade_baixa", "aviso_escalonamento", "")
+        return Outcome("responder", "top1", "resposta_faq", kb.get(t[0]).answer, (t[0],))
+
+    curve = curve_for(cases, decide_fn, eq)
+    choice = choose_threshold(curve)
+    tau = choice["tau_escolhido"] if choice["existe_faixa"] else 1.0
+    summ, detail = detail_at(cases, decide_fn, tau, eq)
+    summ0, detail0 = detail_at(cases, decide_fn, -1.0, eq)
+    write_json(
+        OUT / "baseline.json",
+        {
+            "descricao": "sem LLM: texto da entrada top-1 (variante "
+            f"{variant.name}) se s1 >= τ; vazias recebem a resposta fixa. Só calibração "
+            "(o teste roda uma única vez, com a configuração final).",
+            "escolha": choice,
+            "largura_faixa": plateau_width(choice),
+            "metricas_no_tau": {"tau_sim": tau, **summ},
+            "sem_limiar": summ0,
+            "erradas_sem_limiar": [d for d in detail0 if d["veredito"] == "auto_errada"],
+            "casos_no_tau": detail,
+            "curva": curve,
+        },
+    )
+    log(
+        f"baseline: τ*={tau} faixa={choice.get('tau_lo')}..{choice.get('tau_hi')} autos "
+        f"{summ['respostas_automaticas']}/{summ['n']} (FAQ {summ['respostas_automaticas_com_faq']})"
+        f" erradas {summ['automaticas_erradas']} | sem limiar: {summ0['automaticas_erradas']} "
+        f"erradas em {summ0['respostas_automaticas']}"
+    )
+
+
+# ----------------------------------------------------------------------------- intenção
+
+
+def cmd_intencao(settings: Settings, ollama: OllamaClient) -> None:
+    labels = [
+        "duvida_faq",
+        "incidente_critico",
+        "pedido_humano",
+        "comercial_financeiro",
+        "fora_de_escopo",
+        "saudacao_ou_vazio",
+    ]
+    cases = {c["id"]: c for c in load_cases("calibracao")}
+    records = load_records(1)  # a intenção é a mesma para qualquer k (cache)
+    matrix = {e: {p: 0 for p in [*labels, "invalida"]} for e in labels}
+    errors = []
+    for r in records:
+        if r["reason"] == "mensagem_vazia":
+            continue  # não passa pelo LLM
+        exp = expected_intent(cases[r["id"]])
+        pred = r["intent"] or "invalida"
+        matrix[exp][pred] += 1
+        if pred != exp:
+            errors.append(
+                {
+                    "id": r["id"],
+                    "mensagem": cases[r["id"]]["mensagem"],
+                    "esperada": exp,
+                    "prevista": pred,
+                    "decisao_esperada": cases[r["id"]]["decisao_esperada"],
+                }
+            )
+    per_class = {
+        e: {
+            "n": sum(row.values()),
+            "acertos": row[e],
+            "recall": round(row[e] / sum(row.values()), 3) if sum(row.values()) else None,
+            "precisao": (
+                round(row[e] / col, 3) if (col := sum(matrix[x][e] for x in labels)) else None
+            ),
+        }
+        for e, row in matrix.items()
+    }
+    total = sum(v["n"] for v in per_class.values())
+    hits = sum(v["acertos"] for v in per_class.values())
+    write_json(
+        OUT / "intencao.json",
+        {
+            "descricao": "intenção esperada derivada da categoria + exceções "
+            "(eval/run_eval.py: INTENT_BY_CATEGORY/INTENT_OVERRIDES); só calibração; "
+            "mensagens vazias/ruído barradas na validação não passam pelo LLM",
+            "acuracia": {"acertos": hits, "n": total},
+            "por_classe": per_class,
+            "matriz_esperada_x_prevista": matrix,
+            "erros": errors,
+        },
+    )
+    log(f"intenção: {hits}/{total} corretas; {len(errors)} erros -> intencao.json")
+
+
+# ----------------------------------------------------------------------------- juiz
+
+
+def cmd_juiz(settings: Settings, ollama: OllamaClient, version: str) -> None:
+    from triagem.judge import (  # noqa: PLC0415
+        JUDGE_PROMPTS,
+        JUDGE_SCHEMA,
+        build_messages,
+        judge_answer,
+    )
+
+    if version not in JUDGE_PROMPTS:
+        sys.exit(f"versão de juiz desconhecida: {version}")
+    kb = load_faq(settings.faq_path, settings.faq_expected_entries)
+    cases = {c["id"]: c for c in load_cases("calibracao")}
+    digests = ollama.health()["models"]
+    cached = CachedClient(ollama, settings.data_dir / "llm_cache", digests)
+    options: dict[str, object] = {
+        "temperature": 0,
+        "seed": settings.seed,
+        "num_ctx": settings.num_ctx,
+        "num_predict": settings.judge_num_predict,
+    }
+    if settings.num_thread is not None:
+        options["num_thread"] = settings.num_thread
+    cold_left = 3  # 3 medições frias: descarrega o modelo antes das 3 primeiras chamadas novas
+    for k in (1, 3):
+        out_rows = []
+        records = [r for r in load_records(k) if r["id"] in cases]
+        todo = [
+            r
+            for r in records
+            if r["intent"] == "duvida_faq"
+            and (r.get("generation") or {}).get("valido")
+            and r["gate2_passed"]
+            and r["hits"][0]["faq_id"] not in INTERNAL_RULE
+        ]
+        log(f"juiz {version} k={k}: {len(todo)} respostas a julgar")
+        for i, r in enumerate(todo, start=1):
+            chunks = [kb.get(h["faq_id"]) for h in r["hits"][:k]]
+            misses_before = cached.misses
+            cold = False
+            # Medida fria só faz sentido se a chamada não vier do cache.
+            msgs = build_messages(
+                cases[r["id"]]["mensagem"], chunks, r["generation"]["resposta"], version
+            )
+            if cold_left and not cached.is_cached(settings.gen_model, msgs, JUDGE_SCHEMA, options):
+                ollama.unload(settings.gen_model)
+                cold, cold_left = True, cold_left - 1
+            v = judge_answer(
+                cached,
+                settings.gen_model,
+                cases[r["id"]]["mensagem"],
+                chunks,
+                r["generation"]["resposta"],
+                options,
+                version,
+            )
+            out_rows.append(
+                {
+                    "id": r["id"],
+                    "k": k,
+                    "versao": version,
+                    "passou": v.passed,
+                    "motivo": v.reason,
+                    "fiel": v.faithful,
+                    "completa": v.complete,
+                    "raw": v.raw,
+                    "fria": cold and cached.misses > misses_before,
+                    "metrics": v.metrics.__dict__,
+                }
+            )
+            log(
+                f"  {i}/{len(todo)} {r['id']:<9} {v.reason or 'ok':<14} "
+                f"{v.metrics.wall_ms / 1000:5.1f}s"
+            )
+        with (OUT / f"juiz_{version}_k{k}.jsonl").open("w", encoding="utf-8") as fh:
+            for row in out_rows:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    log(f"cache: {cached.hits} acertos, {cached.misses} chamadas novas")
+
+
+# ----------------------------------------------------------------------------- comparar
+
+
+def cmd_comparar(settings: Settings) -> None:
+    eq = Equivalences.load(HERE / "equivalencias.json")
+    cases = load_cases("calibracao")
+    versions = sorted(
+        {p.stem.split("_")[1] for p in OUT.glob("juiz_*_k1.jsonl")}
+        & {p.stem.split("_")[1] for p in OUT.glob("juiz_*_k3.jsonl")}
+    )
+    combos = []
+    for k in (1, 3):
+        records = {r["id"]: r for r in load_records(k)}
+        judge_rows: dict[str, list[dict[str, Any]]] = {}
+        for ver in versions:
+            for line in (OUT / f"juiz_{ver}_k{k}.jsonl").read_text().splitlines():
+                row = json.loads(line)
+                records[row["id"]].setdefault("juiz", {})[ver] = row
+                judge_rows.setdefault(ver, []).append(row)
+        for ver in [None, *versions]:
+
+            def decide_fn(c: dict[str, Any], tau: float, _k=k, _v=ver, _r=records):  # noqa: ANN202, ANN001
+                return decide(_r[c["id"]], tau, 0.0, True, internal_rule=INTERNAL_RULE, judge=_v)
+
+            curve = curve_for(cases, decide_fn, eq)
+            choice = choose_threshold(curve)
+            tau = choice["tau_escolhido"] if choice["existe_faixa"] else 1.0
+            summ, detail = detail_at(cases, decide_fn, tau, eq)
+            summ0, detail0 = detail_at(cases, decide_fn, -1.0, eq)
+            entry: dict[str, Any] = {
+                "k": k,
+                "juiz": ver,
+                "escolha": choice,
+                "largura_faixa": plateau_width(choice),
+                "metricas_no_tau": {"tau_sim": tau, **summ},
+                "sem_limiar": summ0,
+                "erradas_sem_limiar": [d for d in detail0 if d["veredito"] == "auto_errada"],
+                "desnecessarias_no_tau": [
+                    d for d in detail if d["veredito"] == "escalacao_desnecessaria"
+                ],
+                "erradas_no_tau": [d for d in detail if d["veredito"] == "auto_errada"],
+                "curva": curve,
+            }
+            if ver is not None:
+                # Critério de sucesso do juiz (sem limiar, portão 2 e regra ligados).
+                def base_fn(c: dict[str, Any], tau: float, _r=records):  # noqa: ANN202, ANN001
+                    return decide(_r[c["id"]], tau, 0.0, True, internal_rule=INTERNAL_RULE)
+
+                _, base_detail = detail_at(cases, base_fn, -1.0, eq)
+                base_kind = {d["id"]: d["veredito"] for d in base_detail}
+                now_kind = {d["id"]: d["veredito"] for d in detail0}
+                blocked_correct = [
+                    i
+                    for i in base_kind
+                    if base_kind[i] == "auto_correta" and now_kind[i] != "auto_correta"
+                ]
+                removed_wrong = [
+                    i
+                    for i in base_kind
+                    if base_kind[i] == "auto_errada" and now_kind[i] != "auto_errada"
+                ]
+                lat = [row["metrics"] for row in judge_rows[ver]]
+                warm = [
+                    m["wall_ms"]
+                    for m, row in zip(lat, judge_rows[ver], strict=True)
+                    if not row["fria"]
+                ]
+                cold = [
+                    m["wall_ms"] for m, row in zip(lat, judge_rows[ver], strict=True) if row["fria"]
+                ]
+                entry["criterio_sucesso"] = {
+                    "regra": f"reduzir automáticas erradas sem bloquear mais de "
+                    f"{JUDGE_MAX_CORRECT_BLOCKED} automáticas corretas (sem limiar)",
+                    "erradas_removidas": removed_wrong,
+                    "corretas_bloqueadas": blocked_correct,
+                    "atingido": bool(removed_wrong)
+                    and len(blocked_correct) <= JUDGE_MAX_CORRECT_BLOCKED,
+                }
+                entry["latencia_juiz_ms"] = {
+                    "quente": {
+                        "n": len(warm),
+                        "p50": statistics.median(warm) if warm else None,
+                        "p95": percentile(warm, 95),
+                    },
+                    "fria": {"n": len(cold), "valores": cold},
+                    "tokens_prompt_p50": statistics.median(
+                        [m["prompt_eval_count"] for m in lat if m.get("prompt_eval_count")]
+                    )
+                    if lat
+                    else None,
+                }
+            combos.append(entry)
+            m = entry["metricas_no_tau"]
+            log(
+                f"k={k} juiz={ver or '-':<3} faixa={choice.get('tau_lo')}..{choice.get('tau_hi')}"
+                f" (largura {entry['largura_faixa']}) τ*={tau} autos {m['respostas_automaticas']}"
+                f" (FAQ {m['respostas_automaticas_com_faq']}) erradas {m['automaticas_erradas']}"
+                f" desnecessárias {m['escalacoes_desnecessarias']}/{m['esperadas_responder']}"
+                + (f" | sucesso juiz: {entry['criterio_sucesso']['atingido']}" if ver else "")
+            )
+
+    # Critério do Checkpoint 3 (definido antes de rodar): faixa de erro zero mais larga;
+    # empate -> menor k; depois maior taxa automática. Juiz só concorre se atingiu o sucesso.
+    eligible = [c for c in combos if c["juiz"] is None or c["criterio_sucesso"]["atingido"]]
+    best = max(
+        eligible,
+        key=lambda c: (
+            c["largura_faixa"],
+            -c["k"],
+            c["metricas_no_tau"]["respostas_automaticas"],
+        ),
+    )
+    config = json.loads(CONFIG.read_text())
+    config.update(
+        {
+            "top_k": best["k"],
+            "tau_sim": best["metricas_no_tau"]["tau_sim"],
+            "tau_margin": 0.0,
+            "grounding_gate_enabled": True,
+            "judge_enabled": best["juiz"] is not None,
+            "judge_version": best["juiz"],
+            "escalate_if_top1": list(INTERNAL_RULE),
+            "num_thread": settings.num_thread,
+            "num_ctx": settings.num_ctx,
+            "proposto_em": datetime.now(UTC).isoformat(timespec="seconds"),
+            "status": "proposto (aguarda aprovação para o teste único)",
+        }
+    )
+    write_json(CONFIG, config)
+    write_json(
+        OUT / "comparacao.json",
+        {
+            "criterio": "faixa de erro zero mais larga; empate -> menor k; depois maior taxa "
+            "automática; ponto médio da faixa. Grade de τ: 0,00..0,95 (passo 0,0025). Juiz só "
+            "concorre se atingir o critério de sucesso.",
+            "proposta": config,
+            "combinacoes": combos,
+        },
+    )
+    log(f"proposta: k={best['k']} juiz={best['juiz']} τ={config['tau_sim']} -> {CONFIG}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["busca", "calibrar", "teste"])
+    ap.add_argument(
+        "cmd",
+        choices=["busca", "calibrar", "teste", "baseline", "intencao", "juiz", "comparar"],
+    )
+    ap.add_argument("--versao", default="v1", help="versão do prompt do juiz")
     ap.add_argument("--forcar", action="store_true")
     ap.add_argument("--limite", type=int, help="só N casos por split (teste do script)")
     ap.add_argument("--saida", type=Path, help="diretório de resultados (padrão: eval/resultados)")
@@ -482,6 +924,14 @@ def main() -> None:
             cmd_busca(settings, ollama)
         elif args.cmd == "calibrar":
             cmd_calibrar(settings, ollama)
+        elif args.cmd == "baseline":
+            cmd_baseline(settings, ollama)
+        elif args.cmd == "intencao":
+            cmd_intencao(settings, ollama)
+        elif args.cmd == "juiz":
+            cmd_juiz(settings, ollama, args.versao)
+        elif args.cmd == "comparar":
+            cmd_comparar(settings)
         else:
             cmd_teste(settings, ollama, args.forcar)
     finally:

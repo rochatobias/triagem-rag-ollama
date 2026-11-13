@@ -167,3 +167,59 @@ def test_store_masks_pii_and_queues_escalations(settings, kb):
     assert "exemplo.com" not in rows[0]["summary"] and "123.456" not in rows[0]["summary"]
     raw = settings.db_path.read_bytes()
     assert b"fulano@exemplo.com" not in raw and b"123.456.789-09" not in raw
+
+
+def test_top1_internal_entry_escalates_as_incident(settings, kb):
+    """Regra do Checkpoint 3: top-1 = faq-09 (orientação ao atendente) -> incidente."""
+    p, client = make(settings, kb, scripted("duvida_faq", GOOD))
+    t = p.triage("O sistema está fora do ar. Como confirmo?")
+    assert t.hits[0].faq_id == "faq-09"
+    assert t.decision is Decision.ESCALAR and t.reason == "regra:top1_faq-09_incidente"
+    assert t.priority and t.reply == REPLY_INCIDENT and t.attendant_note == NOTE_INCIDENT
+    assert len(client.chat_calls) == 1  # sem geração
+
+
+def test_internal_rule_can_be_disabled(settings, kb):
+    settings.escalate_if_top1 = []
+    p, _ = make(settings, kb, scripted("duvida_faq", {**GOOD, "faq_ids_usados": ["faq-09"]}))
+    t = p.triage("O sistema está fora do ar. Como confirmo?")
+    assert t.reason != "regra:top1_faq-09_incidente"
+
+
+def test_judge_disabled_by_default(settings, kb):
+    p, client = make(settings, kb, scripted("duvida_faq", GOOD))
+    t = p.triage("Como faço para redefinir minha senha?")
+    assert t.decision is Decision.RESPONDER and len(client.chat_calls) == 2
+    assert t.gate("juiz") is None
+
+
+@pytest.mark.parametrize(
+    ("verdict", "reason"),
+    [
+        ({"fiel": False, "completa": True}, "juiz:infiel"),
+        ({"fiel": True, "completa": False}, "juiz:incompleta"),
+    ],
+)
+def test_judge_rejection_escalates(settings, kb, verdict, reason):
+    settings.judge_enabled = True
+    p, client = make(settings, kb, scripted("duvida_faq", GOOD, verdict))
+    t = p.triage("Como faço para redefinir minha senha?")
+    assert t.decision is Decision.ESCALAR and t.reason == reason
+    assert len(client.chat_calls) == 3 and "juiz" in {s.stage for s in t.stages}
+    judge_user = client.chat_calls[2]["messages"][1]["content"]
+    assert "<resposta>" in judge_user and GOOD["resposta"] in judge_user
+
+
+def test_judge_approval_answers(settings, kb):
+    settings.judge_enabled = True
+    p, _ = make(settings, kb, scripted("duvida_faq", GOOD))
+    t = p.triage("Como faço para redefinir minha senha?")
+    assert t.decision is Decision.RESPONDER and t.gate("juiz").passed
+
+
+def test_judge_skipped_when_gate2_already_failed(settings, kb):
+    settings.judge_enabled = True
+    bad = {**GOOD, "resposta": "Chega em 2 minutos."}
+    p, client = make(settings, kb, scripted("duvida_faq", bad))
+    t = p.triage("Como faço para redefinir minha senha?")
+    assert t.reason == "ancoragem:numero_nao_ancorado" and len(client.chat_calls) == 2

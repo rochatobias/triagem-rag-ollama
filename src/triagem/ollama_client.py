@@ -191,6 +191,16 @@ class CachedClient:
         )
         return hashlib.sha256(raw.encode()).hexdigest()
 
+    def is_cached(
+        self,
+        model: str,
+        messages: list[dict[str, str]],
+        schema: dict[str, Any] | None,
+        options: dict[str, Any] | None,
+    ) -> bool:
+        key = self._key(model, {"messages": messages, "schema": schema, "options": options})
+        return (self.cache_dir / f"{key}.json").exists()
+
     def chat(
         self,
         model: str,

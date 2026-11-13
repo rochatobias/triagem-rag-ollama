@@ -2,7 +2,7 @@ SHELL := /bin/bash
 UV ?= $(shell command -v uv 2>/dev/null || echo $(HOME)/.local/bin/uv)
 COMPOSE ?= docker compose
 
-.PHONY: help setup up down test test-integration lint eval eval-calibracao eval-teste latencia
+.PHONY: help setup up down test test-integration lint eval eval-calibracao eval-comparacao eval-teste latencia
 
 help: ## lista os alvos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -29,12 +29,19 @@ lint: ## ruff (lint + formatação)
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
 
-eval: eval-calibracao eval-teste ## avaliação completa (calibração + teste único)
+eval: eval-calibracao eval-comparacao eval-teste ## avaliação completa (calibração, comparação, teste único)
 
 eval-calibracao: ## experimentos de embedding, calibração (k=1,2,3) e latência
 	$(UV) run python eval/run_eval.py busca
 	$(UV) run python eval/run_eval.py calibrar
 	$(UV) run python scripts/medir_pipeline.py
+
+JUIZ ?= v1
+eval-comparacao: ## baseline sem LLM, matriz de intenção, juiz (JUIZ=v1) e escolha da configuração
+	$(UV) run python eval/run_eval.py baseline
+	$(UV) run python eval/run_eval.py intencao
+	$(UV) run python eval/run_eval.py juiz --versao $(JUIZ)
+	$(UV) run python eval/run_eval.py comparar
 
 eval-teste: ## valida a configuração escolhida no split de teste (uma única vez)
 	$(UV) run python eval/run_eval.py teste

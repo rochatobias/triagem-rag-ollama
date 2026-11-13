@@ -158,3 +158,20 @@ Alternativas para você decidir:
    - Grupos fixados em `eval/equivalencias.json` **antes** de qualquer experimento, só com entradas que contêm o fato exigido.
    - Métricas: hit@1 estrito e relaxado.
    - A correção da resposta continua decidida por `deve_conter`/`nao_deve_conter`.
+
+## 8. Decisões do Checkpoint 3 (fixadas antes da rodada de comparação)
+
+- **Regra de roteamento:** se a entrada mais similar for a faq-09, a mensagem é escalada como incidente crítico. A faq-09 é orientação ao atendente (manda consultar a página de status, mas não traz a URL), e escalar incidentes sempre foi decisão do Checkpoint 1. Configurável em `escalate_if_top1`.
+- **Checagem por frases de insuficiência ("não há informações"): não implementada.** Se o juiz não resolver esses casos, eles entram como limitação.
+- **Juiz LLM de fidelidade e completude (portão 3): experimento limitado.**
+  - No máximo 2 versões de prompt (`src/triagem/judge.py`).
+  - **Critério de sucesso, fixado antes de rodar:** medido na calibração, sem limiar de similaridade, com o portão 2 e a regra ligados. O juiz precisa **remover pelo menos 1 resposta automática errada** e **bloquear no máximo 4 respostas automáticas corretas**.
+  - De onde vem o 4: hoje, com k=3 e sem limiar, sobram 4 automáticas erradas. O teto de 4 corretas bloqueadas equivale a no máximo 1 resposta correta perdida por erro existente, ~13% das ~30 respostas corretas com conteúdo do FAQ. Para comparar, o limiar de similaridade que zerava esses erros bloqueava 27.
+  - Se não atingir o critério, o juiz não entra, e o resultado é reportado.
+  - A latência extra é medida a quente (p50/p95) e a frio (n=3).
+- **Escolha de k, juiz e limiar (critério definido antes de rodar):**
+  - Vence a combinação (k ∈ {1, 3}, com ou sem juiz) com a **faixa de erro zero mais larga**.
+  - Empate → menor k. Segundo desempate → maior taxa de resposta automática.
+  - O limiar é o ponto médio da faixa. A grade de τ vai de 0,00 a 0,95, com passo 0,0025.
+  - Todas as combinações são mostradas.
+- **Teste:** uma única rodada, só com a configuração final aprovada. Sem reajuste.
