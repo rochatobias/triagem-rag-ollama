@@ -45,7 +45,7 @@ make eval
 - Pela CLI:
 
 ```bash
-uv run python -m triagem ask "esqueci minha senha, o link vale por quanto tempo?"
+uv run python -m triagem ask "qual o limite de requisições por minuto da API no plano Pro?"
 uv run python -m triagem ask "o sistema caiu pra todo mundo aqui" --json
 ```
 
