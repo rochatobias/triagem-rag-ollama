@@ -35,8 +35,9 @@ class Settings(BaseSettings):
     #   1139 + answer_num_predict (160) = 1299 < 2048. Se k ou max_message_chars mudarem,
     #   é preciso remedir.
     # - o JSON de intenção mediu 13–14 tokens; 32 dá folga sem custo (o modelo para no JSON).
-    # - a maior resposta medida tem 110 tokens (n=14, nenhuma cortada). 160 = 110 + folga
-    #   [ASSUMIDO]; o eval conta as respostas cortadas (done_reason == "length").
+    # - 160 = maior resposta medida na Fase 2 (110 tokens) + folga [ASSUMIDO]. Depois, a maior
+    #   saída observada foi 135 tokens (eval/resultados/teste.json), sem nenhuma resposta
+    #   cortada na calibração nem no teste (done_reason == "length").
     num_ctx: int = 2048
     intent_num_predict: int = 32
     answer_num_predict: int = 160
