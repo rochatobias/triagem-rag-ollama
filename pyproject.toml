@@ -17,6 +17,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "playwright>=1.65.2",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
@@ -33,5 +34,8 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "ANN"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: exige o Ollama rodando em OLLAMA_URL"]
-addopts = "-m 'not integration'"
+markers = [
+    "integration: exige o Ollama rodando em OLLAMA_URL",
+    "e2e: exige o app no ar (make demo ou make dev) e o Chrome instalado",
+]
+addopts = "-m 'not integration and not e2e'"

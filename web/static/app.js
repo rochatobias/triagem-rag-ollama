@@ -307,7 +307,7 @@ async function loadQueue() {
       h("tbody", {}, rows.map((r) => h("tr", {},
         h("td", { class: "when" }, new Date(r.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })),
         h("td", {}, r.priority ? h("span", { class: "prio" }, "Prioridade") : null, reasonText(r.reason)),
-        h("td", {}, r.summary))))));
+        h("td", {}, h("div", { class: "summary", title: r.summary }, r.summary)))))));
   } catch {
     $("queue").replaceChildren(h("p", { class: "placeholder" }, "Não foi possível carregar a fila."));
   }
