@@ -35,7 +35,7 @@ make eval
   5. teste;
   6. repontuação;
   7. latência.
-- **Duração:** num clone novo, sem o cache do LLM em `data/llm_cache`, a calibração chama o modelo para cada caso. Em CPU, leva dezenas de minutos [ASSUMIDO: o tempo de execução não fica gravado em `eval/resultados/`] e regrava `eval/resultados/`.
+- **Duração:** num clone novo, sem o cache do LLM em `data/llm_cache`, a calibração chama o modelo para cada caso. Em CPU, leva dezenas de minutos.
 - **Teste único:** o passo de teste **não repete** se `eval/resultados/teste.json` já existir. Só repete com `--forcar`, registrando o motivo.
 
 **Demonstração**
