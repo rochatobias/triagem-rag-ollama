@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triagem RabbITech</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Triagem de suporte</h1>
+    <p class="health" id="health" role="status">Verificando o modelo local…</p>
+  </header>
+
+  <main class="layout">
+    <section class="chat" aria-labelledby="chat-title">
+      <h2 id="chat-title" class="visually-hidden">Conversa</h2>
+      <ol class="log" id="log" aria-live="polite" aria-relevant="additions">
+        <li class="empty" id="empty">
+          <p>Escreva como um cliente escreveria. O painel ao lado mostra cada etapa da decisão:
+            responder sozinho ou passar para um atendente.</p>
+          <p class="examples-title">Exemplos para a demonstração</p>
+          <div class="examples" id="examples"></div>
+        </li>
+      </ol>
+
+      <form class="composer" id="composer">
+        <label for="msg" class="visually-hidden">Mensagem do cliente</label>
+        <textarea id="msg" rows="2" maxlength="20000"
+          placeholder="Mensagem do cliente (Enter envia, Shift+Enter quebra linha)"></textarea>
+        <button type="submit" id="send">Enviar</button>
+      </form>
+      <p class="error" id="error" role="alert" hidden></p>
+    </section>
+
+    <aside class="panel" aria-labelledby="panel-title">
+      <div class="decision">
+        <h2 id="panel-title">Como o sistema decidiu</h2>
+        <div id="trace" aria-live="polite">
+          <p class="placeholder">Nenhuma mensagem ainda.</p>
+        </div>
+      </div>
+
+      <div class="queue">
+        <h2>Fila do atendente</h2>
+        <div id="queue"><p class="placeholder">Nenhuma mensagem escalada.</p></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

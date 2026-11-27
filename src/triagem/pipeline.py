@@ -216,10 +216,10 @@ class Pipeline:
                 return finish(Decision.ESCALAR, reason, REPLY_INCIDENT, ReplyKind.ESCALATION)
             return finish(Decision.ESCALAR, reason, REPLY_ESCALATED, ReplyKind.ESCALATION)
 
-        # 3. Busca (sempre pelo menos 2 para o cálculo da margem)
+        # 3. Busca: pelo menos 3 (margem usa top-2; o painel e o atendente veem o top-3)
         t = time.perf_counter()
         qvec, emb_metrics = self.index.embed_query(self.client, validated.text)
-        hits = self.index.search(qvec, max(s.top_k, 2))
+        hits = self.index.search(qvec, max(s.top_k, 3))
         stage("busca", t, emb_metrics)
         trace.hits = [
             HitOut(

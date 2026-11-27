@@ -2,7 +2,7 @@ SHELL := /bin/bash
 UV ?= $(shell command -v uv 2>/dev/null || echo $(HOME)/.local/bin/uv)
 COMPOSE ?= docker compose
 
-.PHONY: help setup up down test test-integration lint eval eval-calibracao eval-comparacao eval-teste latencia
+.PHONY: help setup up down test test-integration lint eval eval-calibracao eval-comparacao eval-teste latencia demo dev
 
 help: ## lista os alvos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -48,3 +48,11 @@ eval-teste: ## valida a configuração escolhida no split de teste (uma única v
 
 latencia: ## mede só a latência fria/quente do pipeline
 	$(UV) run python scripts/medir_pipeline.py
+
+demo: ## sobe Ollama + app em containers; abra http://127.0.0.1:8000
+	$(COMPOSE) up -d --build ollama app
+	./scripts/pull-models.sh
+	@echo "Abra http://127.0.0.1:8000 (a 1a resposta pode levar ~30 s: carga do modelo)"
+
+dev: ## roda o app localmente (uvicorn) contra o Ollama do compose
+	$(UV) run uvicorn triagem.api:app --host 127.0.0.1 --port 8000
