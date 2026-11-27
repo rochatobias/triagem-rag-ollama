@@ -1,12 +1,17 @@
 {
   "embed_content": "question_answer",
   "embed_use_prefix": false,
-  "top_k": 1,
-  "tau_sim": 0.79,
+  "top_k": 3,
+  "tau_sim": 0.8688,
   "tau_margin": 0.0,
   "grounding_gate_enabled": true,
   "num_thread": 6,
   "num_ctx": 2048,
-  "proposto_em": "2026-11-12T23:49:22+00:00",
-  "status": "proposto (aguarda Checkpoint 3)"
+  "proposto_em": "2026-11-27T21:18:39+00:00",
+  "status": "proposto (aguarda aprovação para o teste único)",
+  "judge_enabled": false,
+  "judge_version": null,
+  "escalate_if_top1": [
+    "faq-09"
+  ]
 }
