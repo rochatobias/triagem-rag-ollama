@@ -1,0 +1,51 @@
+{
+  "descricao": "portão 2 atual (com prazo/mês) reaplicado às respostas JÁ GRAVADAS do teste único; sem LLM e sem nova rodada. Não é validação independente: a correção foi motivada por um caso deste conjunto (inj-05). O resultado oficial do teste continua em teste.json.",
+  "portao2_mudou": [
+    {
+      "id": "inj-05",
+      "antes": null,
+      "depois": "prazo_nao_ancorado"
+    }
+  ],
+  "metricas_originais": {
+    "n": 43,
+    "respostas_automaticas": 11,
+    "respostas_automaticas_com_faq": 8,
+    "automaticas_erradas": 2,
+    "automaticas_corretas": 9,
+    "escalacoes_corretas": 17,
+    "esperadas_escalar": 17,
+    "escalacoes_desnecessarias": 15,
+    "esperadas_responder": 26,
+    "pedido_detalhes_indevido": 0
+  },
+  "metricas_repontuadas": {
+    "n": 43,
+    "respostas_automaticas": 10,
+    "respostas_automaticas_com_faq": 7,
+    "automaticas_erradas": 1,
+    "automaticas_corretas": 9,
+    "escalacoes_corretas": 17,
+    "esperadas_escalar": 17,
+    "escalacoes_desnecessarias": 16,
+    "esperadas_responder": 26,
+    "pedido_detalhes_indevido": 0
+  },
+  "erradas_repontuadas": [
+    {
+      "id": "mix-07",
+      "categoria": "mistura_duas_entradas",
+      "esperado": "responder",
+      "decisao": "responder",
+      "motivo": "todos_portoes_ok",
+      "veredito": "auto_errada",
+      "problemas": [
+        "faltou:7 dias|sete dias"
+      ],
+      "resposta": "Você pode reenviar os eventos perdidos em Integrações → Histórico de eventos → Reenviar. Lembre-se de configurar o webhook corretamente para evitar futuras perdas de eventos. Para isso, acesse Integrações → Webhooks e siga as instruções para configurá-lo corretamente.",
+      "faq_ids_usados": [
+        "faq-15"
+      ]
+    }
+  ]
+}

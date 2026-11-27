@@ -947,11 +947,76 @@ def cmd_comparar(settings: Settings) -> None:
     log(f"proposta: k={best['k']} juiz={best['juiz']} τ={config['tau_sim']} -> {CONFIG}")
 
 
+# ----------------------------------------------------------------------------- repontuar
+
+
+def cmd_repontuar_teste(settings: Settings) -> None:
+    """Reaplica o portão 2 ATUAL às respostas já gravadas do teste (sem LLM, sem nova rodada).
+
+    Serve só para mostrar o efeito de uma correção de bug no portão 2 feita depois do teste.
+    NÃO é validação independente: o caso que motivou a correção está neste conjunto.
+    """
+    from triagem.answer import GeneratedAnswer  # noqa: PLC0415
+    from triagem.gates import grounding_gate  # noqa: PLC0415
+
+    config = json.loads(CONFIG.read_text())
+    kb = load_faq(settings.faq_path, settings.faq_expected_entries)
+    eq = Equivalences.load(HERE / "equivalencias.json")
+    cases = load_cases("teste")
+    k, tau = config["top_k"], config["tau_sim"]
+    rule = tuple(config.get("escalate_if_top1", []))
+    lines = (OUT / "teste_registros.jsonl").read_text(encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in lines]
+    changed = []
+    for r in records:
+        gen = r.get("generation") or {}
+        if not gen.get("valido"):
+            continue
+        answer = GeneratedAnswer(
+            suficiente=gen["suficiente"],
+            faq_ids_usados=gen["faq_ids_usados"],
+            resposta=gen["resposta"],
+        )
+        g = grounding_gate(answer, [kb.get(h["faq_id"]) for h in r["hits"][:k]])
+        if (g.passed, g.reason) != (r["gate2_passed"], r["gate2_reason"]):
+            changed.append({"id": r["id"], "antes": r["gate2_reason"], "depois": g.reason})
+        r["gate2_passed"], r["gate2_reason"] = g.passed, g.reason
+    summ, detail = evaluate(cases, records, tau, 0.0, True, eq, internal_rule=rule)
+    original = json.loads((OUT / "teste.json").read_text())["metricas"]
+    write_json(
+        OUT / "teste_repontuado.json",
+        {
+            "descricao": "portão 2 atual (com prazo/mês) reaplicado às respostas JÁ GRAVADAS do "
+            "teste único; sem LLM e sem nova rodada. Não é validação independente: a correção "
+            "foi motivada por um caso deste conjunto (inj-05). O resultado oficial do teste "
+            "continua em teste.json.",
+            "portao2_mudou": changed,
+            "metricas_originais": original,
+            "metricas_repontuadas": summ,
+            "erradas_repontuadas": [d for d in detail if d["veredito"] == "auto_errada"],
+        },
+    )
+    log(
+        f"repontuado: mudaram {len(changed)} casos {changed}; erradas "
+        f"{original['automaticas_erradas']} -> {summ['automaticas_erradas']}, automáticas "
+        f"{original['respostas_automaticas']} -> {summ['respostas_automaticas']}"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "cmd",
-        choices=["busca", "calibrar", "teste", "baseline", "intencao", "juiz", "comparar"],
+        choices=[
+            "busca",
+            "calibrar",
+            "teste",
+            "baseline",
+            "intencao",
+            "juiz",
+            "comparar",
+            "repontuar-teste",
+        ],
     )
     ap.add_argument("--versao", default="v1", help="versão do prompt do juiz")
     ap.add_argument("--forcar", action="store_true")
@@ -979,6 +1044,8 @@ def main() -> None:
             cmd_juiz(settings, ollama, args.versao)
         elif args.cmd == "comparar":
             cmd_comparar(settings)
+        elif args.cmd == "repontuar-teste":
+            cmd_repontuar_teste(settings)
         else:
             cmd_teste(settings, ollama, args.forcar)
     finally:
