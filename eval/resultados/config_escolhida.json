@@ -1,14 +1,14 @@
 {
   "embed_content": "question_answer",
   "embed_use_prefix": false,
-  "top_k": 3,
-  "tau_sim": 0.8688,
+  "top_k": 1,
+  "tau_sim": 0.79,
   "tau_margin": 0.0,
   "grounding_gate_enabled": true,
   "num_thread": 6,
   "num_ctx": 2048,
   "proposto_em": "2026-11-27T21:18:39+00:00",
-  "status": "proposto (aguarda aprovação para o teste único)",
+  "status": "aprovado no Checkpoint 3 (2026-11-27): k=1, τ=0,79, sem juiz. Larguras k=1 (0,0) e k=3 (0,0025) diferem em 1 passo da grade -> tratadas como empate; desempate 'menor k'. Juiz v1 reprovado no critério de sucesso.",
   "judge_enabled": false,
   "judge_version": null,
   "escalate_if_top1": [

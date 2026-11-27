@@ -31,7 +31,8 @@ def test_models_present():
 
 
 def test_faq_question_end_to_end(pipeline):
-    t = pipeline.triage("como eu faço pra redefinir a minha senha?")
+    # force_generation: o teste verifica a mecânica da geração, independente do limiar.
+    t = pipeline.triage("como eu faço pra redefinir a minha senha?", force_generation=True)
     assert t.intent == "duvida_faq"
     assert "faq-01" in [h.faq_id for h in t.hits]
     assert t.generation is not None and t.generation["valido"]

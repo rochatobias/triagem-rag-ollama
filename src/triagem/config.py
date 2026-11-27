@@ -45,12 +45,17 @@ class Settings(BaseSettings):
     faq_path: Path = ROOT / "input" / "faq_interno.md"
     faq_expected_entries: int = 18
     data_dir: Path = ROOT / "data"
-    embed_content: Literal["question", "question_answer"] = "question_answer"  # [ASSUMIDO]
-    embed_use_prefix: bool = True  # [ASSUMIDO] model card exige; experimento decide.
+    # Variante escolhida na calibração (eval/resultados/exp_embeddings.json): pergunta+resposta
+    # SEM os prefixos de tarefa do model card (hit@1 relaxado 51/55 vs 45/55 com prefixo).
+    embed_content: Literal["question", "question_answer"] = "question_answer"
+    embed_use_prefix: bool = False
 
-    # Busca e portões. Limiares [ASSUMIDO] até a calibração (Fase 4).
-    top_k: int = 3
-    tau_sim: float = 0.5
+    # Busca e portões: configuração final aprovada no Checkpoint 3
+    # (eval/resultados/comparacao.json e config_escolhida.json). τ_sim = ponto médio da faixa
+    # de erro zero na calibração com k=1 (faixa 0,79..0,79: largura ~0, frágil). Margem não
+    # usada (0): não ampliou a faixa em nenhum k (eval/resultados/calibracao.json).
+    top_k: int = 1
+    tau_sim: float = 0.79
     tau_margin: float = 0.0
     grounding_gate_enabled: bool = True
 
