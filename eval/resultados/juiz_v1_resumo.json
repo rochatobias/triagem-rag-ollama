@@ -1,0 +1,31 @@
+{
+  "descricao": "Experimento juiz LLM v1 (Checkpoint 3), calibração, sem limiar, com portão 2 e regra faq-09. Critério de sucesso fixado antes: remover >=1 automática errada e bloquear <=4 corretas. Reprovado; código removido (histórico do git, commit 53356bc).",
+  "por_k": {
+    "k=1": {
+      "erradas_removidas": 7,
+      "corretas_bloqueadas": 23,
+      "atingiu_criterio": false,
+      "latencia_extra_quente_ms": {
+        "n": 36,
+        "p50": 5928,
+        "p95": 20440
+      },
+      "latencia_extra_fria_ms": [
+        21794,
+        21443,
+        19014
+      ]
+    },
+    "k=3": {
+      "erradas_removidas": 3,
+      "corretas_bloqueadas": 29,
+      "atingiu_criterio": false,
+      "latencia_extra_quente_ms": {
+        "n": 33,
+        "p50": 10292,
+        "p95": 12345
+      },
+      "latencia_extra_fria_ms": []
+    }
+  }
+}

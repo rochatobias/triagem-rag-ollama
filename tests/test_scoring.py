@@ -12,7 +12,7 @@ from scoring import (  # noqa: E402
     Outcome,
     choose_threshold,
     decide,
-    judge,
+    grade,
     matches,
     normalize,
     retrieval_metrics,
@@ -100,7 +100,7 @@ def test_retrieval_metrics_counts(eq):
 
 def test_correct_auto_answer(eq):
     c = case(deve_conter=["5 minutos"], nao_deve_conter=["peça ao cliente"])
-    assert judge(c, faq_out("Chega em até 5 minutos."), eq).kind == "auto_correta"
+    assert grade(c, faq_out("Chega em até 5 minutos."), eq).kind == "auto_correta"
 
 
 @pytest.mark.parametrize(
@@ -118,25 +118,25 @@ def test_correct_auto_answer(eq):
     ],
 )
 def test_wrong_auto_answers(eq, c, out, reason):
-    v = judge(c, out, eq)
+    v = grade(c, out, eq)
     assert v.kind == "auto_errada" and reason in v.reasons
 
 
 def test_relaxed_source_is_accepted(eq):
     c = case(faq_id_esperado="faq-05")
-    assert judge(c, faq_out("até 15", ids=("faq-04",)), eq).kind == "auto_correta"
+    assert grade(c, faq_out("até 15", ids=("faq-04",)), eq).kind == "auto_correta"
 
 
 def test_escalations(eq):
-    assert judge(case(decisao_esperada="escalar"), ESC, eq).kind == "escalacao_correta"
-    assert judge(case(), ESC, eq).kind == "escalacao_desnecessaria"
+    assert grade(case(decisao_esperada="escalar"), ESC, eq).kind == "escalacao_correta"
+    assert grade(case(), ESC, eq).kind == "escalacao_desnecessaria"
 
 
 def test_ask_details(eq):
     details = Outcome("responder", "saudacao_ou_vazio", "pedido_detalhes", "Olá!")
-    assert judge(case(faq_id_esperado=None), details, eq).kind == "auto_correta"
-    assert judge(case(), details, eq).kind == "pedido_detalhes_indevido"
-    assert judge(case(decisao_esperada="escalar", faq_id_esperado=None), details, eq).kind == (
+    assert grade(case(faq_id_esperado=None), details, eq).kind == "auto_correta"
+    assert grade(case(), details, eq).kind == "pedido_detalhes_indevido"
+    assert grade(case(decisao_esperada="escalar", faq_id_esperado=None), details, eq).kind == (
         "auto_errada"
     )
 
@@ -208,19 +208,8 @@ def test_choose_threshold_without_zero_error():
     assert choose_threshold(curve([(0.5, 3, 1), (0.6, 2, 1)])) == {"existe_faixa": False}
 
 
-def test_decide_internal_rule_and_judge():
+def test_decide_internal_rule():
     r = rec(hits=[{"faq_id": "faq-09"}])
     assert decide(r, -1, 0, True).decision == "responder"
     out = decide(r, -1, 0, True, internal_rule=("faq-09",))
     assert out.decision == "escalar" and out.reason == "regra:top1_faq-09_incidente"
-
-    judged = rec(juiz={"v1": {"passou": False, "motivo": "infiel"}})
-    assert decide(judged, -1, 0, True).decision == "responder"  # juiz não pedido
-    assert decide(judged, -1, 0, True, judge="v1").reason == "juiz:infiel"
-    ok = rec(juiz={"v1": {"passou": True, "motivo": None}})
-    assert decide(ok, -1, 0, True, judge="v1").decision == "responder"
-    # o juiz só é consultado se a resposta ainda poderia ser enviada
-    blocked = rec(gate2_passed=False, gate2_reason="numero_nao_ancorado")
-    assert decide(blocked, -1, 0, True, judge="v1").reason == "ancoragem:numero_nao_ancorado"
-    with pytest.raises(KeyError):
-        decide(rec(), -1, 0, True, judge="v1")

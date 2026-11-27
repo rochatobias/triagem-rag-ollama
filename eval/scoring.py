@@ -110,14 +110,12 @@ def decide(
     gate2: bool,
     *,
     internal_rule: tuple[str, ...] = (),
-    judge: str | None = None,
 ) -> Outcome:
     """Reaplica os portões a um registro gravado com force_generation=True.
 
     `rec` contém o trace do pipeline rodado com limiares neutros (o portão 1 sempre passa),
     para que a varredura não precise reexecutar o LLM.
     `internal_rule`: ids que, como top-1, escalam como incidente (regra do Checkpoint 3).
-    `judge`: versão do juiz cujo veredito está em rec["juiz"][versao] (portão 3).
     """
     if rec["intent"] != "duvida_faq" or not rec.get("hits"):
         return Outcome(rec["decision"], rec["reason"], rec["reply_kind"], rec["reply"])
@@ -137,12 +135,6 @@ def decide(
         return Outcome("escalar", "ancoragem:saida_invalida", "aviso_escalonamento", "")
     if gate2 and not rec["gate2_passed"]:
         return Outcome("escalar", f"ancoragem:{rec['gate2_reason']}", "aviso_escalonamento", "")
-    if judge is not None:
-        verdict = (rec.get("juiz") or {}).get(judge)
-        if verdict is None:
-            raise KeyError(f"{rec['id']}: sem veredito do juiz {judge} (rode run_eval.py juiz)")
-        if not verdict["passou"]:
-            return Outcome("escalar", f"juiz:{verdict['motivo']}", "aviso_escalonamento", "")
     return Outcome(
         "responder",
         "todos_portoes_ok",
@@ -162,7 +154,7 @@ class Verdict:
     reasons: tuple[str, ...] = ()
 
 
-def judge(case: dict[str, Any], out: Outcome, eq: Equivalences) -> Verdict:
+def grade(case: dict[str, Any], out: Outcome, eq: Equivalences) -> Verdict:
     expected = case["decisao_esperada"]
     if out.decision == "escalar":
         return Verdict("escalacao_correta" if expected == "escalar" else "escalacao_desnecessaria")

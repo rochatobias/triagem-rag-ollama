@@ -58,17 +58,13 @@ class FakeClient:
         return EmbedResult([bag_of_words(t) for t in inputs], CallMetrics(model, "embed", 1.0))
 
 
-def scripted(
-    intent: str, answer: dict[str, Any] | None = None, judge: dict[str, Any] | None = None
-) -> ChatHandler:
-    """Handler: `intent` para o classificador, `answer` para a geração, `judge` para o juiz."""
+def scripted(intent: str, answer: dict[str, Any] | None = None) -> ChatHandler:
+    """Handler que devolve `intent` para o classificador e `answer` para a geração."""
 
     def handler(model: str, messages: list[dict[str, str]], schema: dict[str, Any] | None) -> str:
         assert schema is not None
         if "intencao" in schema["properties"]:
             return json.dumps({"intencao": intent})
-        if "fiel" in schema["properties"]:
-            return json.dumps(judge or {"fiel": True, "completa": True})
         return json.dumps(answer or {"suficiente": False, "faq_ids_usados": [], "resposta": ""})
 
     return handler

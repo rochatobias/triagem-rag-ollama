@@ -104,7 +104,6 @@ def health() -> dict[str, Any]:
         "tau_sim": s.tau_sim,
         "num_ctx": s.num_ctx,
         "num_thread": s.num_thread,
-        "judge_enabled": s.judge_enabled,
     }
     try:
         info = st.client.health()

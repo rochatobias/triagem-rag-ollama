@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     embed_use_prefix: bool = False
 
     # Busca e portões: configuração final aprovada no Checkpoint 3
-    # (eval/resultados/comparacao.json e config_escolhida.json). τ_sim = ponto médio da faixa
+    # (eval/resultados/calibracao.json e config_escolhida.json). τ_sim = ponto médio da faixa
     # de erro zero na calibração com k=1 (faixa 0,79..0,79: largura ~0, frágil). Margem não
     # usada (0): não ampliou a faixa em nenhum k (eval/resultados/calibracao.json).
     top_k: int = 1
@@ -63,12 +63,6 @@ class Settings(BaseSettings):
     # como incidente crítico. A faq-09 é orientação ao atendente (manda consultar a página
     # de status, mas não traz URL) e escalar incidentes foi decisão do Checkpoint 1.
     escalate_if_top1: list[str] = ["faq-09"]
-
-    # Juiz LLM de fidelidade/completude (portão 3). Experimento do Checkpoint 3: só fica
-    # ligado se cumprir o critério de sucesso registrado em docs/plano.md (§8).
-    judge_enabled: bool = False
-    judge_version: str = "v1"
-    judge_num_predict: int = 24  # o JSON {"fiel":..,"completa":..} tem ~12 tokens
 
     # Validação de entrada.
     max_message_chars: int = 2000  # [ASSUMIDO] ~1 página de texto; acima disso, humano lê.

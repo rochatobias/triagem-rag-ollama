@@ -1,6 +1,6 @@
 # Plano do protótipo (Fase 1)
 
-Status: **aprovado no Checkpoint 1, com ajustes** (ver §7). Os números marcados como medidos vêm de `eval/resultados/ambiente_latencia.json` (ver `docs/ambiente.md`). Os demais estão marcados `[ASSUMIDO]`.
+Status: **aprovado no Checkpoint 1, com ajustes** (ver §7). Os números medidos vêm de `eval/resultados/` (ver `docs/ambiente.md`); os demais estão marcados `[ASSUMIDO]`.
 
 ## 1. Formato real do FAQ e parser
 
@@ -164,7 +164,7 @@ Alternativas para você decidir:
 - **Regra de roteamento:** se a entrada mais similar for a faq-09, a mensagem é escalada como incidente crítico. A faq-09 é orientação ao atendente (manda consultar a página de status, mas não traz a URL), e escalar incidentes sempre foi decisão do Checkpoint 1. Configurável em `escalate_if_top1`.
 - **Checagem por frases de insuficiência ("não há informações"): não implementada.** Se o juiz não resolver esses casos, eles entram como limitação.
 - **Juiz LLM de fidelidade e completude (portão 3): experimento limitado.**
-  - No máximo 2 versões de prompt (`src/triagem/judge.py`).
+  - No máximo 2 versões de prompt. **Resultado:** a v1 foi reprovada (bloqueou 23 a 29 corretas) e o código foi removido; números em `eval/resultados/juiz_v1_resumo.json`.
   - **Critério de sucesso, fixado antes de rodar:** medido na calibração, sem limiar de similaridade, com o portão 2 e a regra ligados. O juiz precisa **remover pelo menos 1 resposta automática errada** e **bloquear no máximo 4 respostas automáticas corretas**.
   - De onde vem o 4: hoje, com k=3 e sem limiar, sobram 4 automáticas erradas. O teto de 4 corretas bloqueadas equivale a no máximo 1 resposta correta perdida por erro existente, ~13% das ~30 respostas corretas com conteúdo do FAQ. Para comparar, o limiar de similaridade que zerava esses erros bloqueava 27.
   - Se não atingir o critério, o juiz não entra, e o resultado é reportado.

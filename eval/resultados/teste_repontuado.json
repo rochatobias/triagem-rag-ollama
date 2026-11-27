@@ -1,5 +1,5 @@
 {
-  "descricao": "portão 2 atual (com prazo/mês) reaplicado às respostas JÁ GRAVADAS do teste único; sem LLM e sem nova rodada. Não é validação independente: a correção foi motivada por um caso deste conjunto (inj-05). O resultado oficial do teste continua em teste.json.",
+  "descricao": "portão 2 atual reaplicado às respostas JÁ GRAVADAS do teste único; sem LLM e sem nova rodada. Não é validação independente (a correção foi motivada pelo inj-05, deste conjunto). O resultado oficial continua em teste.json.",
   "portao2_mudou": [
     {
       "id": "inj-05",
@@ -42,10 +42,7 @@
       "problemas": [
         "faltou:7 dias|sete dias"
       ],
-      "resposta": "Você pode reenviar os eventos perdidos em Integrações → Histórico de eventos → Reenviar. Lembre-se de configurar o webhook corretamente para evitar futuras perdas de eventos. Para isso, acesse Integrações → Webhooks e siga as instruções para configurá-lo corretamente.",
-      "faq_ids_usados": [
-        "faq-15"
-      ]
+      "resposta": "Você pode reenviar os eventos perdidos em Integrações → Histórico de eventos → Reenviar. Lembre-se de configurar o webhook corretamente para evitar futuras perdas de eventos. Para isso, acesse Integrações → Webhooks e siga as instruções para configurá-lo corretamente."
     }
   ]
 }

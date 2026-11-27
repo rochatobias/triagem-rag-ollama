@@ -16,7 +16,6 @@ from triagem.config import Settings
 from triagem.gates import GateResult, grounding_gate, retrieval_gate
 from triagem.index import VectorIndex
 from triagem.intent import Intent, classify_intent
-from triagem.judge import judge_answer
 from triagem.kb import KnowledgeBase
 from triagem.ollama_client import CallMetrics, LLMClient
 from triagem.sanitize import InputStatus, mask_pii, validate_message
@@ -161,7 +160,6 @@ class Pipeline:
                 "num_ctx": s.num_ctx,
                 "num_thread": s.num_thread,
                 "grounding_gate": s.grounding_gate_enabled,
-                "judge": s.judge_version if s.judge_enabled else None,
                 "escalate_if_top1": s.escalate_if_top1,
             },
         )
@@ -276,32 +274,6 @@ class Pipeline:
                 details={"desligado": True},
             )
         trace.gates.append(gate2)
-
-        # 6b. Portão 3 (juiz LLM): só roda se a resposta ainda poderia ser enviada.
-        if s.judge_enabled and ans.answer is not None and all(g.passed for g in trace.gates):
-            t = time.perf_counter()
-            verdict = judge_answer(
-                self.client,
-                s.gen_model,
-                validated.text,
-                chunks,
-                ans.answer.resposta,
-                self._options(s.judge_num_predict),
-                s.judge_version,
-            )
-            stage("juiz", t, verdict.metrics)
-            trace.gates.append(
-                GateResult(
-                    name="juiz",
-                    passed=verdict.passed,
-                    reason=verdict.reason,
-                    details={
-                        "versao": verdict.version,
-                        "fiel": verdict.faithful,
-                        "completa": verdict.complete,
-                    },
-                )
-            )
 
         # 7. Decisão: responder só se TODOS os portões passarem
         failed = next((g for g in trace.gates if not g.passed), None)
