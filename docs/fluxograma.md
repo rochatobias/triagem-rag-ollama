@@ -43,5 +43,6 @@ Como ler:
   - o modelo declarou `suficiente = true`;
   - os ids citados estão entre os recuperados;
   - todo número, valor, prazo e nome de mês da resposta aparece no trecho citado.
+- **Motivos que não aparecem na configuração final:** `gates.py` ainda define `recuperacao:margem_baixa` (com `tau_margin` = 0, nunca dispara) e `recuperacao:sem_resultados` (índice vazio; o parser exige 18 entradas).
 - **Chamadas ao modelo:** escalações por intenção fazem 1 chamada ao LLM. Uma resposta automática faz 2 (intenção e geração) e mais 1 embedding.
 - **Trace:** toda saída devolve intenção, top-3 com scores, resultado de cada portão, decisão, motivo e tempos e tokens por estágio (`POST /triage`).

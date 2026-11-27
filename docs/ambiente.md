@@ -31,7 +31,7 @@ Cada chamada usou um prompt único, para não haver reaproveitamento do cache de
 | **6 (usado)** | **32.2** | **12.0** |
 | 8 | 36.3 | 12.4 |
 
-Usamos 6 threads (`NUM_THREAD`) para deixar CPU livre durante a demo. Com 8, a geração ganha só ~3%.
+Usamos 6 threads (`NUM_THREAD`) para deixar CPU livre durante a demo. Com 8, a geração ganha só ~4% (12,4 contra 12,0 tokens/s).
 
 ## Latência da configuração final (`eval/resultados/latencia_pipeline.json`, `scripts/medir_pipeline.py`)
 

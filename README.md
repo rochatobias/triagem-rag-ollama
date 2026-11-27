@@ -19,7 +19,7 @@ A regra é responder só quando todos os portões de confiança passam. Na dúvi
 bash scripts/bootstrap-ubuntu.sh
 # depois faça logout/login (ou `newgrp docker`) para o grupo docker valer
 
-# 2. Python 3.12 e dependências (uv); sobe o Ollama e baixa os modelos (~5 GB)
+# 2. Python 3.12 e dependências (uv); sobe o Ollama e baixa os modelos (4.9 GB + 274 MB, `ollama list`)
 make setup && make up
 
 # 3. Testes unitários (sem Ollama) e avaliação completa
@@ -35,7 +35,7 @@ make eval
   5. teste;
   6. repontuação;
   7. latência.
-- **Duração:** num clone novo, sem o cache do LLM em `data/llm_cache`, a calibração chama o modelo para cada caso. Em CPU, leva dezenas de minutos e regrava `eval/resultados/`.
+- **Duração:** num clone novo, sem o cache do LLM em `data/llm_cache`, a calibração chama o modelo para cada caso. Em CPU, leva dezenas de minutos [ASSUMIDO: o tempo de execução não fica gravado em `eval/resultados/`] e regrava `eval/resultados/`.
 - **Teste único:** o passo de teste **não repete** se `eval/resultados/teste.json` já existir. Só repete com `--forcar`, registrando o motivo.
 
 **Demonstração**
@@ -132,7 +132,7 @@ O portão 2 foi corrigido depois para checar nomes de mês. Reaplicado às respo
 
 ```text
 src/triagem/      pipeline: config, kb (parser), ollama_client, index, intent, answer,
-                  gates, numbers, sanitize, pipeline, store (SQLite), api (FastAPI), cli
+                  gates, numbers, sanitize, pipeline, store (SQLite), api (FastAPI), cli, factory
 web/              página única (HTML/CSS/JS puros, sem CDN)
 eval/             dataset.jsonl, REVISAR.md, equivalencias.json, run_eval.py, scoring.py
 eval/resultados/  saídas medidas, citadas no documento técnico
