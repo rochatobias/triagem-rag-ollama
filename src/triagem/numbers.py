@@ -68,3 +68,27 @@ def extract_numbers(text: str) -> frozenset[str]:
     for m in _WORD.finditer(without_digits):
         found.add(_canon(_WORDS[m.group(1)]))
     return frozenset(found)
+
+
+# Nomes de mês contam como prazo (requisito do portão 2: "todo número, prazo e valor").
+# Anos e datas numéricas (2027, 12/2025) já são cobertos por extract_numbers.
+_MONTHS = (
+    "janeiro",
+    "fevereiro",
+    "marco",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+)
+_MONTH_RE = re.compile(r"\b(" + "|".join(_MONTHS) + r")\b")
+
+
+def extract_months(text: str) -> frozenset[str]:
+    """Nomes de mês no texto, normalizados (minúsculas, sem acento: "março" -> "marco")."""
+    return frozenset(_MONTH_RE.findall(_strip_accents(text).lower()))

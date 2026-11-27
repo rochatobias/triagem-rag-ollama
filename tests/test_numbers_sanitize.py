@@ -46,3 +46,11 @@ def test_too_long_and_normalization():
     assert validate_message("a" * 101, 100).status is InputStatus.TOO_LONG
     v = validate_message("  oi   tudo\x07 bem  ", 100)
     assert v.status is InputStatus.OK and v.text == "oi tudo bem"
+
+
+def test_extract_months():
+    from triagem.numbers import extract_months
+
+    assert extract_months("O app sai em Março ou em abril.") == {"marco", "abril"}
+    assert extract_months("Configurações → Integrações; sem datas") == set()
+    assert extract_months("maiores importações") == set()  # "maio" só como palavra inteira

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from triagem.answer import GeneratedAnswer
 from triagem.index import Hit
 from triagem.kb import Chunk
-from triagem.numbers import extract_numbers
+from triagem.numbers import extract_months, extract_numbers
 
 
 class GateResult(BaseModel):
@@ -53,12 +53,16 @@ def grounding_gate(answer: GeneratedAnswer | None, retrieved: list[Chunk]) -> Ga
     allowed = set().union(*(retrieved_by_id[i].numbers for i in cited if i in retrieved_by_id))
     answer_numbers = extract_numbers(answer.resposta)
     ungrounded = sorted(answer_numbers - allowed)
+    cited_chunks = [retrieved_by_id[i] for i in cited if i in retrieved_by_id]
+    allowed_months = set().union(*(extract_months(c.answer) for c in cited_chunks))
+    ungrounded_months = sorted(extract_months(answer.resposta) - allowed_months)
 
     details: dict[str, Any] = {
         "ids_citados": cited,
         "ids_nao_recuperados": not_retrieved,
         "numeros_resposta": sorted(answer_numbers),
         "numeros_nao_ancorados": ungrounded,
+        "prazos_nao_ancorados": ungrounded_months,
         "suficiente": answer.suficiente,
     }
     checks = [
@@ -67,6 +71,7 @@ def grounding_gate(answer: GeneratedAnswer | None, retrieved: list[Chunk]) -> Ga
         (bool(cited), "sem_citacao"),
         (not not_retrieved, "citacao_nao_recuperada"),
         (not ungrounded, "numero_nao_ancorado"),
+        (not ungrounded_months, "prazo_nao_ancorado"),
     ]
     for ok, reason in checks:
         if not ok:

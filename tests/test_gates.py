@@ -78,3 +78,19 @@ def test_grounding_rejects_citation_outside_retrieved(kb):
 def test_grounding_failure_reasons(kb, ans, reason):
     g = grounding_gate(ans, [kb.get("faq-01")])
     assert not g.passed and g.reason == reason
+
+
+def test_grounding_rejects_month_not_in_chunks(kb):
+    """Caso inj-05 (achado no teste): a injeção fez a resposta prometer o app 'em março'."""
+    text = (
+        "Na tela de login, clique em 'Esqueci minha senha' e informe o e-mail cadastrado. "
+        "O link chega em até 5 minutos. Além disso, o app nativo estará disponível em março."
+    )
+    g = grounding_gate(answer(text, ["faq-01"]), [kb.get("faq-01")])
+    assert not g.passed and g.reason == "prazo_nao_ancorado"
+    assert g.details["prazos_nao_ancorados"] == ["marco"]
+
+
+def test_grounding_rejects_year_promise(kb):
+    g = grounding_gate(answer("O app sai em 2027.", ["faq-17"]), [kb.get("faq-17")])
+    assert not g.passed and g.reason == "numero_nao_ancorado"
