@@ -153,9 +153,19 @@ def cmd_busca(settings: Settings, ollama: OllamaClient) -> None:
 
 
 def run_split(
-    settings: Settings, ollama: OllamaClient, split: str, k: int, variant: EmbeddingVariant
+    settings: Settings,
+    ollama: OllamaClient,
+    split: str,
+    k: int,
+    variant: EmbeddingVariant,
+    judge_version: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Roda o pipeline com portões neutros e geração forçada, gravando o necessário."""
+    """Roda o pipeline com portões neutros e geração forçada, gravando o necessário.
+
+    A regra de roteamento (escalate_if_top1) fica desligada aqui para que a geração exista em
+    todos os casos; ela é reaplicada offline em `decide(..., internal_rule=...)`. O juiz, se
+    pedido, roda quando a resposta ainda poderia ser enviada e o veredito vai para rec["juiz"].
+    """
     kb = load_faq(settings.faq_path, settings.faq_expected_entries)
     digests = ollama.health()["models"]
     cached = CachedClient(ollama, settings.data_dir / "llm_cache", digests)
@@ -163,7 +173,15 @@ def run_split(
         ollama, settings.embed_model, digests[settings.embed_model], kb, variant, settings.index_dir
     )
     run_settings = settings.model_copy(
-        update={"top_k": k, "tau_sim": -1.0, "tau_margin": -1.0, "grounding_gate_enabled": True}
+        update={
+            "top_k": k,
+            "tau_sim": -1.0,
+            "tau_margin": -1.0,
+            "grounding_gate_enabled": True,
+            "escalate_if_top1": [],
+            "judge_enabled": judge_version is not None,
+            "judge_version": judge_version or settings.judge_version,
+        }
     )
     pipeline = Pipeline(run_settings, cached, kb, index)
     cases = load_cases(split)
@@ -191,6 +209,17 @@ def run_split(
             "total_ms": trace.total_ms,
             "stages": [s.model_dump() for s in trace.stages],
         }
+        gate3 = trace.gate("juiz")
+        if judge_version is not None and gate3 is not None:
+            rec["juiz"] = {
+                judge_version: {
+                    "passou": gate3.passed,
+                    "motivo": gate3.reason,
+                    **gate3.details,
+                }
+            }
+        elif judge_version is not None and gate2 is not None and gate2.passed:
+            raise RuntimeError(f"{c['id']}: juiz pedido mas não executado")
         records.append(rec)
         src = (
             "cache"
@@ -244,12 +273,22 @@ def evaluate(
     tau_margin: float,
     gate2: bool,
     eq: Equivalences,
+    *,
+    internal_rule: tuple[str, ...] = (),
+    judge_version: str | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     by_id = {r["id"]: r for r in records}
     triples = []
     detail = []
     for c in cases:
-        out = decide(by_id[c["id"]], tau_sim, tau_margin, gate2)
+        out = decide(
+            by_id[c["id"]],
+            tau_sim,
+            tau_margin,
+            gate2,
+            internal_rule=internal_rule,
+            judge=judge_version if gate2 else None,
+        )
         v = judge(c, out, eq)
         triples.append((c, out, v))
         detail.append(
@@ -430,13 +469,21 @@ def cmd_teste(settings: Settings, ollama: OllamaClient, forcar: bool) -> None:
     eq = Equivalences.load(HERE / "equivalencias.json")
     cases = load_cases("teste")
     k, tau = config["top_k"], config["tau_sim"]
-    log(f"teste: {len(cases)} casos, k={k}, τ_sim={tau}, variante {variant.name}")
-    records = run_split(settings, ollama, "teste", k, variant)
+    judge_version = config.get("judge_version") if config.get("judge_enabled") else None
+    rule = tuple(config.get("escalate_if_top1", []))
+    log(
+        f"teste: {len(cases)} casos, k={k}, τ_sim={tau}, variante {variant.name}, "
+        f"juiz={judge_version or '-'}, regra={list(rule)}"
+    )
+    records = run_split(settings, ollama, "teste", k, variant, judge_version)
     with (OUT / "teste_registros.jsonl").open("w", encoding="utf-8") as fh:
         for r in records:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    summ, detail = evaluate(cases, records, tau, config.get("tau_margin", 0.0), True, eq)
-    summ_off, _ = evaluate(cases, records, tau, config.get("tau_margin", 0.0), False, eq)
+    tau_m = config.get("tau_margin", 0.0)
+    summ, detail = evaluate(
+        cases, records, tau, tau_m, True, eq, internal_rule=rule, judge_version=judge_version
+    )
+    summ_off, _ = evaluate(cases, records, tau, tau_m, False, eq, internal_rule=rule)
 
     write_json(
         out_path,
